@@ -1,5 +1,6 @@
 package com.wagle.wagleserver.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import java.time.LocalDate;
 
@@ -27,6 +28,8 @@ public class Festival {
 
     @Column(columnDefinition = "TEXT")
     private String description;
+
+    @JsonIgnore
 
     @Column(nullable = false, length = 4)
     private String password;

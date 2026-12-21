@@ -29,8 +29,4 @@ public class LocationController {
         return ResponseEntity.ok(location);
     }
 
-    @ExceptionHandler(RuntimeException.class)
-    public ResponseEntity<String> handleRuntimeException(RuntimeException e) {
-        return ResponseEntity.badRequest().body(e.getMessage());
-    }
 }

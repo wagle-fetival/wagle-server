@@ -4,6 +4,7 @@ import com.wagle.wagleserver.dto.FestivalCreateRequest;
 import com.wagle.wagleserver.dto.FestivalUpdateRequest;
 import com.wagle.wagleserver.dto.FestivalDeleteRequest;
 import com.wagle.wagleserver.entity.Festival;
+import com.wagle.wagleserver.exception.UnauthorizedException;
 import com.wagle.wagleserver.service.FestivalService;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.http.HttpStatus;
@@ -27,7 +28,7 @@ public class FestivalController {
                                                      HttpSession session) {
         Long loginUserId = (Long) session.getAttribute("userId");
         if (loginUserId == null) {
-            throw new RuntimeException("로그인이 필요합니다.");
+            throw new UnauthorizedException();
         }
         Festival festival = festivalService.createFestival(request, loginUserId);
         return ResponseEntity.status(HttpStatus.CREATED).body(festival);
@@ -51,7 +52,7 @@ public class FestivalController {
                                                      HttpSession session) {
         Long loginUserId = (Long) session.getAttribute("userId");
         if (loginUserId == null) {
-            throw new RuntimeException("로그인이 필요합니다.");
+            throw new UnauthorizedException();
         }
         Festival festival = festivalService.updateFestival(festivalId, request, loginUserId);
         return ResponseEntity.ok(festival);
@@ -63,14 +64,10 @@ public class FestivalController {
                                                    HttpSession session) {
         Long loginUserId = (Long) session.getAttribute("userId");
         if (loginUserId == null) {
-            throw new RuntimeException("로그인이 필요합니다.");
+            throw new UnauthorizedException();
         }
         festivalService.deleteFestival(festivalId, request, loginUserId);
         return ResponseEntity.ok("축제가 삭제되었습니다.");
     }
 
-    @ExceptionHandler(RuntimeException.class)
-    public ResponseEntity<String> handleRuntimeException(RuntimeException e) {
-        return ResponseEntity.badRequest().body(e.getMessage());
-    }
 }
