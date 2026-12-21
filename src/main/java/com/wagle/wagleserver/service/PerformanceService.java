@@ -3,14 +3,19 @@ package com.wagle.wagleserver.service;
 import com.wagle.wagleserver.dto.PerformanceCreateRequest;
 import com.wagle.wagleserver.dto.PerformanceUpdateRequest;
 import com.wagle.wagleserver.dto.PerformanceDeleteRequest;
+import com.wagle.wagleserver.dto.PerformanceResponse;
+import com.wagle.wagleserver.entity.Location;
 import com.wagle.wagleserver.entity.Performance;
 import com.wagle.wagleserver.exception.BusinessException;
 import com.wagle.wagleserver.exception.ErrorCode;
+import com.wagle.wagleserver.repository.LocationRepository;
 import com.wagle.wagleserver.repository.PerformanceRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 public class PerformanceService {
@@ -18,9 +23,29 @@ public class PerformanceService {
     private static final int GENRE_MAX_LENGTH = 50;
 
     private final PerformanceRepository performanceRepository;
+    private final LocationRepository locationRepository;
 
-    public PerformanceService(PerformanceRepository performanceRepository) {
+    public PerformanceService(PerformanceRepository performanceRepository,
+                              LocationRepository locationRepository) {
         this.performanceRepository = performanceRepository;
+        this.locationRepository = locationRepository;
+    }
+
+    /** 공연 1건을 위치 이름이 포함된 응답으로 변환 */
+    public PerformanceResponse toResponse(Performance performance) {
+        String locationName = performance.getLocationId() == null ? null
+                : locationRepository.findById(performance.getLocationId()).map(Location::getName).orElse(null);
+        return PerformanceResponse.of(performance, locationName);
+    }
+
+    /** 공연 목록 변환. 위치는 한 번에 조회해서 N+1 쿼리를 피한다 */
+    public List<PerformanceResponse> toResponses(List<Performance> performances) {
+        Map<Long, String> locationNames = locationRepository.findAll().stream()
+                .collect(Collectors.toMap(Location::getId, Location::getName));
+        return performances.stream()
+                .map(p -> PerformanceResponse.of(p,
+                        p.getLocationId() == null ? null : locationNames.get(p.getLocationId())))
+                .toList();
     }
 
     public Performance createPerformance(PerformanceCreateRequest request, Long loginUserId) {
@@ -38,8 +63,11 @@ public class PerformanceService {
         return performanceRepository.save(performance);
     }
 
-    public List<Performance> getAllPerformances() {
-        return performanceRepository.findAll();
+    /** festivalId가 없으면 전체 공연 */
+    public List<Performance> getPerformances(Long festivalId) {
+        return festivalId == null
+                ? performanceRepository.findAll()
+                : performanceRepository.findByFestivalId(festivalId);
     }
 
     public Optional<Performance> getPerformance(Long performanceId) {
