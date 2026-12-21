@@ -28,8 +28,4 @@ public class EmailVerificationController {
         return ResponseEntity.ok("인증 성공");
     }
 
-    @ExceptionHandler(IllegalArgumentException.class)
-    public ResponseEntity<String> handleIllegalArgument(IllegalArgumentException e) {
-        return ResponseEntity.badRequest().body(e.getMessage());
-    }
 }

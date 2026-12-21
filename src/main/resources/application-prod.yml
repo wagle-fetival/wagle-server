@@ -7,7 +7,7 @@ spring:
 
   jpa:
     hibernate:
-      ddl-auto: none 
+      ddl-auto: ${JPA_DDL_AUTO:update}  # 테이블 생성 후 none/validate로 변경 가능
     show-sql: false
   mail:
     host: smtp.gmail.com

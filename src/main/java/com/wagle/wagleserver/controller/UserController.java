@@ -11,7 +11,6 @@ import jakarta.servlet.http.HttpSession;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -22,7 +21,6 @@ import com.wagle.wagleserver.dto.UserUpdateRequest;
 import org.springframework.web.bind.annotation.PatchMapping;
 import com.wagle.wagleserver.dto.UserDeleteRequest;
 import org.springframework.web.bind.annotation.DeleteMapping;
-
 
 @RestController
 @RequestMapping("/api/users")
@@ -69,11 +67,6 @@ public class UserController {
         return ResponseEntity.ok(user);
     }
 
-    @ExceptionHandler(IllegalArgumentException.class)
-    public ResponseEntity<String> handleIllegalArgument(IllegalArgumentException e) {
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
-    }
-
     @PatchMapping("/{userId}")
     public ResponseEntity<User> updateUser(@PathVariable Long userId,
             @RequestBody UserUpdateRequest request, HttpSession session) {
@@ -108,13 +101,4 @@ public ResponseEntity<String> logout(HttpSession session) {
     return ResponseEntity.ok("로그아웃 되었습니다.");
 }
 
-    @ExceptionHandler(ForbiddenException.class)
-    public ResponseEntity<String> handleForbidden(ForbiddenException e) {
-        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(e.getMessage());
-    }
-
-    @ExceptionHandler(UnauthorizedException.class)
-    public ResponseEntity<String> handleUnauthorized(UnauthorizedException e) {
-        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(e.getMessage());
-    }
 }
