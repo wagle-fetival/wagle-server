@@ -28,6 +28,10 @@ public class Performance {
 
     private String performer;
 
+    // 공연 장르 (예: 밴드/댄스/보컬). 자유 문자열, 기존 데이터는 null
+    @Column(length = 50)
+    private String genre;
+
     @Column(columnDefinition = "TEXT")
     private String description;
 

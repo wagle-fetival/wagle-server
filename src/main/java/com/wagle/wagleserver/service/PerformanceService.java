@@ -4,6 +4,8 @@ import com.wagle.wagleserver.dto.PerformanceCreateRequest;
 import com.wagle.wagleserver.dto.PerformanceUpdateRequest;
 import com.wagle.wagleserver.dto.PerformanceDeleteRequest;
 import com.wagle.wagleserver.entity.Performance;
+import com.wagle.wagleserver.exception.BusinessException;
+import com.wagle.wagleserver.exception.ErrorCode;
 import com.wagle.wagleserver.repository.PerformanceRepository;
 import org.springframework.stereotype.Service;
 
@@ -12,6 +14,8 @@ import java.util.Optional;
 
 @Service
 public class PerformanceService {
+
+    private static final int GENRE_MAX_LENGTH = 50;
 
     private final PerformanceRepository performanceRepository;
 
@@ -25,6 +29,7 @@ public class PerformanceService {
         performance.setUserId(loginUserId); // body의 userId는 무시하고 세션 유저 사용
         performance.setLocationId(request.getLocationId());
         performance.setPerformer(request.getPerformer());
+        performance.setGenre(normalizeGenre(request.getGenre()));
         performance.setDescription(request.getDescription());
         performance.setStartTime(request.getStartTime());
         performance.setEndTime(request.getEndTime());
@@ -56,6 +61,9 @@ public class PerformanceService {
         if (request.getPerformer() != null && !request.getPerformer().isBlank()) {
             performance.setPerformer(request.getPerformer());
         }
+        if (request.getGenre() != null && !request.getGenre().isBlank()) {
+            performance.setGenre(normalizeGenre(request.getGenre()));
+        }
         if (request.getDescription() != null && !request.getDescription().isBlank()) {
             performance.setDescription(request.getDescription());
         }
@@ -82,5 +90,17 @@ public class PerformanceService {
         }
 
         performanceRepository.delete(performance);
+    }
+
+    // 장르는 자유 문자열(앞뒤 공백 제거), 비어 있으면 null, 50자 초과면 INVALID_GENRE_LENGTH
+    private String normalizeGenre(String genre) {
+        if (genre == null || genre.isBlank()) {
+            return null;
+        }
+        String trimmed = genre.trim();
+        if (trimmed.length() > GENRE_MAX_LENGTH) {
+            throw new BusinessException(ErrorCode.INVALID_GENRE_LENGTH);
+        }
+        return trimmed;
     }
 }
