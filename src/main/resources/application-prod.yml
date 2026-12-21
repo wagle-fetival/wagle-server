@@ -24,9 +24,10 @@ spring:
 app:
   cors:
     # 예: CORS_ALLOWED_ORIGINS=http://localhost:5173,https://배포프론트주소
-    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://service.gsmsv.site:23133}
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://service.gsmsv.site:23133,https://wagle.https.gsmsv.site}
 
 server:
+  forward-headers-strategy: framework
   servlet:
     session:
       cookie:
