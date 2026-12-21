@@ -3,9 +3,11 @@ package com.wagle.wagleserver.controller;
 import com.wagle.wagleserver.dto.FestivalCreateRequest;
 import com.wagle.wagleserver.dto.FestivalUpdateRequest;
 import com.wagle.wagleserver.dto.FestivalDeleteRequest;
+import com.wagle.wagleserver.dto.TimelineItemResponse;
 import com.wagle.wagleserver.entity.Festival;
 import com.wagle.wagleserver.exception.UnauthorizedException;
 import com.wagle.wagleserver.service.FestivalService;
+import com.wagle.wagleserver.service.TimelineService;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -18,9 +20,11 @@ import java.util.List;
 public class FestivalController {
 
     private final FestivalService festivalService;
+    private final TimelineService timelineService;
 
-    public FestivalController(FestivalService festivalService) {
+    public FestivalController(FestivalService festivalService, TimelineService timelineService) {
         this.festivalService = festivalService;
+        this.timelineService = timelineService;
     }
 
     @PostMapping
@@ -44,6 +48,12 @@ public class FestivalController {
         Festival festival = festivalService.getFestival(festivalId)
                 .orElseThrow(() -> new RuntimeException("축제를 찾을 수 없습니다."));
         return ResponseEntity.ok(festival);
+    }
+
+    /** 실시간 타임라인: 공연을 시간순으로, 상태(예정/진행중/종료)와 시작까지 남은 분을 함께 반환 (로그인 불필요) */
+    @GetMapping("/{festivalId}/timeline")
+    public ResponseEntity<List<TimelineItemResponse>> getTimeline(@PathVariable Long festivalId) {
+        return ResponseEntity.ok(timelineService.getTimeline(festivalId));
     }
 
     @PatchMapping("/{festivalId}")
