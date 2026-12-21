@@ -23,6 +23,9 @@ public enum ErrorCode {
     ADMIN_ONLY(HttpStatus.FORBIDDEN, "관리자만 사용할 수 있습니다."),
     CHAT_LOCKED(HttpStatus.FORBIDDEN, "현재 채팅이 잠겨 있습니다."),
 
+    // 욕설 검열 (채팅, 후기)
+    PROFANITY_DETECTED(HttpStatus.BAD_REQUEST, "부적절한 언어가 감지되었습니다."),
+
     // 공통
     UNAUTHORIZED(HttpStatus.UNAUTHORIZED, "로그인이 필요합니다."),
     FORBIDDEN(HttpStatus.FORBIDDEN, "본인 계정만 수정/삭제할 수 있습니다."),
