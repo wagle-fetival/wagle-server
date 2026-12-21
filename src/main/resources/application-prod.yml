@@ -20,3 +20,16 @@ spring:
           auth: true
           starttls:
             enable: true
+
+app:
+  cors:
+    # 예: CORS_ALLOWED_ORIGINS=http://localhost:5173,https://배포프론트주소
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
+
+server:
+  servlet:
+    session:
+      cookie:
+        # 프론트/백엔드 도메인이 다르면 SameSite=None + Secure(HTTPS) 필요
+        same-site: ${SESSION_COOKIE_SAME_SITE:none}
+        secure: ${SESSION_COOKIE_SECURE:true}

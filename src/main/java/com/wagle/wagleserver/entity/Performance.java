@@ -1,5 +1,6 @@
 package com.wagle.wagleserver.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -35,6 +36,8 @@ public class Performance {
 
     @Column(name = "end_time")
     private LocalDateTime endTime;
+
+    @JsonIgnore
 
     @Column(nullable = false, length = 4)
     private String password;

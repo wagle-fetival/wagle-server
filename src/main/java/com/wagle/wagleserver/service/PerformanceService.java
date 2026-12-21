@@ -19,10 +19,10 @@ public class PerformanceService {
         this.performanceRepository = performanceRepository;
     }
 
-    public Performance createPerformance(PerformanceCreateRequest request) {
+    public Performance createPerformance(PerformanceCreateRequest request, Long loginUserId) {
         Performance performance = new Performance();
         performance.setFestivalId(request.getFestivalId());
-        performance.setUserId(request.getUserId());
+        performance.setUserId(loginUserId); // body의 userId는 무시하고 세션 유저 사용
         performance.setLocationId(request.getLocationId());
         performance.setPerformer(request.getPerformer());
         performance.setDescription(request.getDescription());

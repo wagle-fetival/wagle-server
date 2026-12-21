@@ -4,6 +4,7 @@ import com.wagle.wagleserver.dto.BoothCreateRequest;
 import com.wagle.wagleserver.dto.BoothUpdateRequest;
 import com.wagle.wagleserver.dto.BoothDeleteRequest;
 import com.wagle.wagleserver.entity.Booth;
+import com.wagle.wagleserver.exception.UnauthorizedException;
 import com.wagle.wagleserver.service.BoothService;
 
 import jakarta.servlet.http.HttpSession;
@@ -25,8 +26,13 @@ public class BoothController {
     }
 
     @PostMapping
-    public ResponseEntity<Booth> createBooth(@RequestBody BoothCreateRequest request) {
-        Booth booth = boothService.createBooth(request);
+    public ResponseEntity<Booth> createBooth(@RequestBody BoothCreateRequest request,
+                                             HttpSession session) {
+        Long loginUserId = (Long) session.getAttribute("userId");
+        if (loginUserId == null) {
+            throw new UnauthorizedException();
+        }
+        Booth booth = boothService.createBooth(request, loginUserId);
         return ResponseEntity.status(HttpStatus.CREATED).body(booth);
     }
 
@@ -49,7 +55,7 @@ public ResponseEntity<Booth> updateBooth(@PathVariable Long boothId,
                                         HttpSession session) {
     Long loginUserId = (Long) session.getAttribute("userId");
     if (loginUserId == null) {
-        throw new RuntimeException("로그인이 필요합니다.");
+        throw new UnauthorizedException();
     }
     Booth booth = boothService.updateBooth(boothId, request, loginUserId);
     return ResponseEntity.ok(booth);
@@ -61,7 +67,7 @@ public ResponseEntity<String> deleteBooth(@PathVariable Long boothId,
                                         HttpSession session) {
     Long loginUserId = (Long) session.getAttribute("userId");
     if (loginUserId == null) {
-        throw new RuntimeException("로그인이 필요합니다.");
+        throw new UnauthorizedException();
     }
     boothService.deleteBooth(boothId, request, loginUserId);
     return ResponseEntity.ok("부스가 삭제되었습니다.");
@@ -70,5 +76,10 @@ public ResponseEntity<String> deleteBooth(@PathVariable Long boothId,
     @ExceptionHandler(RuntimeException.class)
     public ResponseEntity<String> handleRuntimeException(RuntimeException e) {
         return ResponseEntity.badRequest().body(e.getMessage());
+    }
+
+    @ExceptionHandler(UnauthorizedException.class)
+    public ResponseEntity<String> handleUnauthorized(UnauthorizedException e) {
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(e.getMessage());
     }
 }

@@ -4,6 +4,7 @@ import com.wagle.wagleserver.dto.PerformanceCreateRequest;
 import com.wagle.wagleserver.dto.PerformanceUpdateRequest;
 import com.wagle.wagleserver.dto.PerformanceDeleteRequest;
 import com.wagle.wagleserver.entity.Performance;
+import com.wagle.wagleserver.exception.UnauthorizedException;
 import com.wagle.wagleserver.service.PerformanceService;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.http.HttpStatus;
@@ -23,8 +24,13 @@ public class PerformanceController {
     }
 
     @PostMapping
-    public ResponseEntity<Performance> createPerformance(@RequestBody PerformanceCreateRequest request) {
-        Performance performance = performanceService.createPerformance(request);
+    public ResponseEntity<Performance> createPerformance(@RequestBody PerformanceCreateRequest request,
+                                                         HttpSession session) {
+        Long loginUserId = (Long) session.getAttribute("userId");
+        if (loginUserId == null) {
+            throw new UnauthorizedException();
+        }
+        Performance performance = performanceService.createPerformance(request, loginUserId);
         return ResponseEntity.status(HttpStatus.CREATED).body(performance);
     }
 
@@ -46,7 +52,7 @@ public class PerformanceController {
                                                            HttpSession session) {
         Long loginUserId = (Long) session.getAttribute("userId");
         if (loginUserId == null) {
-            throw new RuntimeException("로그인이 필요합니다.");
+            throw new UnauthorizedException();
         }
         Performance performance = performanceService.updatePerformance(performanceId, request, loginUserId);
         return ResponseEntity.ok(performance);
@@ -58,7 +64,7 @@ public class PerformanceController {
                                                     HttpSession session) {
         Long loginUserId = (Long) session.getAttribute("userId");
         if (loginUserId == null) {
-            throw new RuntimeException("로그인이 필요합니다.");
+            throw new UnauthorizedException();
         }
         performanceService.deletePerformance(performanceId, request, loginUserId);
         return ResponseEntity.ok("공연이 삭제되었습니다.");
@@ -67,5 +73,10 @@ public class PerformanceController {
     @ExceptionHandler(RuntimeException.class)
     public ResponseEntity<String> handleRuntimeException(RuntimeException e) {
         return ResponseEntity.badRequest().body(e.getMessage());
+    }
+
+    @ExceptionHandler(UnauthorizedException.class)
+    public ResponseEntity<String> handleUnauthorized(UnauthorizedException e) {
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(e.getMessage());
     }
 }

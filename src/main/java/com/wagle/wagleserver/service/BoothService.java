@@ -19,10 +19,10 @@ public class BoothService {
         this.boothRepository = boothRepository;
     }
 
-    public Booth createBooth(BoothCreateRequest request) {
+    public Booth createBooth(BoothCreateRequest request, Long loginUserId) {
         Booth booth = new Booth();
         booth.setFestivalId(request.getFestivalId());
-        booth.setUserId(request.getUserId());
+        booth.setUserId(loginUserId); // body의 userId는 무시하고 세션 유저 사용
         booth.setCategoryId(request.getCategoryId());
         booth.setLocationId(request.getLocationId());
         booth.setName(request.getName());
