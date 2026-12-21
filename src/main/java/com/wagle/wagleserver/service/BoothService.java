@@ -68,11 +68,20 @@ public class BoothService {
         return boothRepository.save(booth);
     }
 
-    public List<Booth> getAllBooths() {
-        return boothRepository.findAll()
-                .stream()
-                .filter(booth -> !booth.getIsDeleted())
-                .toList();
+    /**
+     * 삭제되지 않은 부스 검색. 모든 조건은 선택.
+     * keyword는 부스 이름 또는 카테고리 이름에 포함되면 매칭 (대소문자 무시, 앞뒤 공백 제거)
+     */
+    public List<Booth> searchBooths(Long festivalId, String keyword, Long categoryId) {
+        String keywordPattern = null;
+        if (keyword != null && !keyword.isBlank()) {
+            String escaped = keyword.trim().toLowerCase()
+                    .replace("!", "!!")
+                    .replace("%", "!%")
+                    .replace("_", "!_");
+            keywordPattern = "%" + escaped + "%";
+        }
+        return boothRepository.search(festivalId, categoryId, keywordPattern);
     }
 
     public Optional<Booth> getBooth(Long boothId) {
