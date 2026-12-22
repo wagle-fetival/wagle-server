@@ -20,6 +20,11 @@ public enum ErrorCode {
     EMAIL_NOT_VERIFIED(HttpStatus.BAD_REQUEST, "이메일 인증이 필요합니다."),
     INVALID_PASSWORD_FORMAT(HttpStatus.BAD_REQUEST, "비밀번호는 영어, 숫자, 특수문자를 포함한 8자 이상이어야 합니다."),
 
+    // 프로필 사진
+    PROFILE_IMAGE_EMPTY(HttpStatus.BAD_REQUEST, "업로드할 이미지 파일을 선택해주세요."),
+    PROFILE_IMAGE_INVALID_TYPE(HttpStatus.BAD_REQUEST, "이미지는 jpg, png, webp 파일만 업로드할 수 있습니다."),
+    FILE_TOO_LARGE(HttpStatus.CONTENT_TOO_LARGE, "파일은 5MB 이하여야 합니다."),
+
     // 공연
     INVALID_GENRE_LENGTH(HttpStatus.BAD_REQUEST, "장르는 50자 이하여야 합니다."),
 
