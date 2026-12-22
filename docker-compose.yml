@@ -26,9 +26,12 @@ services:
       - .env
     environment:
       TZ: Asia/Seoul
+      UPLOAD_DIR: /app/uploads
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/wagle?serverTimezone=Asia/Seoul&useSSL=false&allowPublicKeyRetrieval=true
       SPRING_DATASOURCE_USERNAME: ${DB_USER}
       SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - uploads:/app/uploads
     depends_on:
       mysql:
         condition: service_healthy
@@ -36,6 +39,7 @@ services:
 
 volumes:
   mysql_data:
+  uploads:
 
 networks:
   default:
