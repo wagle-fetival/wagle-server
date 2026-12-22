@@ -5,10 +5,14 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Index;
 import jakarta.persistence.PrePersist;
+import jakarta.persistence.Table;
 import java.time.LocalDateTime;
 
 @Entity
+// 폴링 조회(festival_id = ? and message_id > ? order by message_id)가 메시지가 쌓여도 빠르도록
+@Table(indexes = @Index(name = "idx_chat_message_festival_message", columnList = "festival_id, message_id"))
 public class ChatMessage {
 
     @Id
