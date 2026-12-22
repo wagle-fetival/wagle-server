@@ -26,7 +26,7 @@ public class BadWordingService {
     public BadWording record(Long userId, String detectedWord, String action) {
         BadWording badWording = new BadWording();
         badWording.setUserId(userId);
-        badWording.setDetactedWord(detectedWord);
+        badWording.setDetectedWord(detectedWord);
         badWording.setAction(action);
         return badWordingRepository.save(badWording);
     }

@@ -22,12 +22,12 @@ public class BadWording {
     @Column(name = "user_id")
     private Long userId;
 
-    @Column(name = "detacted_word")
-    private String detactedWord;
+    @Column(name = "detected_word")
+    private String detectedWord;
 
     private String action;
 
-    @Column(name = "createad_at")
+    @Column(name = "created_at")
     private LocalDateTime createdAt;
 
     @PrePersist
@@ -44,8 +44,8 @@ public class BadWording {
     public Long getUserId() { return userId; }
     public void setUserId(Long userId) { this.userId = userId; }
 
-    public String getDetactedWord() { return detactedWord; }
-    public void setDetactedWord(String detactedWord) { this.detactedWord = detactedWord; }
+    public String getDetectedWord() { return detectedWord; }
+    public void setDetectedWord(String detectedWord) { this.detectedWord = detectedWord; }
 
     public String getAction() { return action; }
     public void setAction(String action) { this.action = action; }
