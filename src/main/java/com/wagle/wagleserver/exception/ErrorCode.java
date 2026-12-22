@@ -1,0 +1,59 @@
+package com.wagle.wagleserver.exception;
+
+import org.springframework.http.HttpStatus;
+
+/** 프론트에서 구분할 수 있는 에러 코드. 응답: { "code": "...", "message": "..." } */
+public enum ErrorCode {
+
+    // 로그인
+    EMAIL_NOT_FOUND(HttpStatus.BAD_REQUEST, "일치하는 회원 정보가 없습니다."),
+    PASSWORD_MISMATCH(HttpStatus.BAD_REQUEST, "비밀번호가 올바르지 않습니다."),
+    SAME_AS_CURRENT_PASSWORD(HttpStatus.BAD_REQUEST, "새 비밀번호는 현재 비밀번호와 달라야 합니다."), // 회원정보 수정
+
+    // 인증번호 / 회원가입
+    EMAIL_DOMAIN_NOT_ALLOWED(HttpStatus.BAD_REQUEST, "gsm.hs.kr 이메일만 가입 가능합니다."),
+    EMAIL_DUPLICATED(HttpStatus.CONFLICT, "이미 사용 중인 이메일입니다."),
+    MAIL_SEND_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "인증 메일 발송에 실패했습니다. 잠시 후 다시 시도해주세요."),
+    VERIFICATION_NOT_FOUND(HttpStatus.BAD_REQUEST, "인증 요청 내역이 없습니다."),
+    VERIFICATION_CODE_EXPIRED(HttpStatus.BAD_REQUEST, "인증번호가 만료되었습니다."),
+    VERIFICATION_CODE_MISMATCH(HttpStatus.BAD_REQUEST, "인증번호가 일치하지 않습니다."),
+    EMAIL_NOT_VERIFIED(HttpStatus.BAD_REQUEST, "이메일 인증이 필요합니다."),
+    INVALID_PASSWORD_FORMAT(HttpStatus.BAD_REQUEST, "비밀번호는 영어, 숫자, 특수문자를 포함한 8자 이상이어야 합니다."),
+
+    // 공연
+    INVALID_GENRE_LENGTH(HttpStatus.BAD_REQUEST, "장르는 50자 이하여야 합니다."),
+
+    // 관리자 / 채팅
+    ADMIN_ONLY(HttpStatus.FORBIDDEN, "관리자만 사용할 수 있습니다."),
+    CHAT_LOCKED(HttpStatus.FORBIDDEN, "현재 채팅이 잠겨 있습니다."),
+    CHAT_CONTENT_EMPTY(HttpStatus.BAD_REQUEST, "메시지 내용을 입력해주세요."),
+    CHAT_CONTENT_TOO_LONG(HttpStatus.BAD_REQUEST, "메시지는 200자 이하여야 합니다."),
+
+    // 욕설 검열 (채팅, 후기)
+    PROFANITY_DETECTED(HttpStatus.BAD_REQUEST, "부적절한 언어가 감지되었습니다."),
+
+    // 공통
+    UNAUTHORIZED(HttpStatus.UNAUTHORIZED, "로그인이 필요합니다."),
+    FORBIDDEN(HttpStatus.FORBIDDEN, "본인 계정만 수정/삭제할 수 있습니다."),
+    BAD_REQUEST(HttpStatus.BAD_REQUEST, "잘못된 요청입니다."),
+    INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "서버 오류가 발생했습니다. 잠시 후 다시 시도해주세요."),
+
+    // 카테고리 / 위치 관리 (관리자)
+    CATEGORY_NAME_INVALID(HttpStatus.BAD_REQUEST, "카테고리 이름은 1~50자여야 합니다."),
+    CATEGORY_NAME_DUPLICATED(HttpStatus.CONFLICT, "이미 있는 카테고리 이름입니다."),
+    CATEGORY_IN_USE(HttpStatus.CONFLICT, "이 카테고리를 사용하는 부스가 있어 삭제할 수 없습니다."),
+    LOCATION_NAME_INVALID(HttpStatus.BAD_REQUEST, "위치 이름은 1~50자여야 합니다."),
+    LOCATION_NAME_DUPLICATED(HttpStatus.CONFLICT, "이미 있는 위치 이름입니다."),
+    LOCATION_IN_USE(HttpStatus.CONFLICT, "이 위치를 사용하는 부스나 공연이 있어 삭제할 수 없습니다.");
+
+    private final HttpStatus status;
+    private final String message;
+
+    ErrorCode(HttpStatus status, String message) {
+        this.status = status;
+        this.message = message;
+    }
+
+    public HttpStatus getStatus() { return status; }
+    public String getMessage() { return message; }
+}

@@ -1,5 +1,6 @@
 package com.wagle.wagleserver.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -20,6 +21,7 @@ public class User {
     @Column(nullable = false, unique = true)
     private String email;
 
+    @JsonIgnore // 응답 JSON에 비밀번호(해시)가 내려가지 않도록
     @Column(nullable = false)
     private String password;
 

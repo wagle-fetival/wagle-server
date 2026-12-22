@@ -2,6 +2,7 @@ package com.wagle.wagleserver.controller;
 
 import com.wagle.wagleserver.dto.BoothReviewCreateRequest;
 import com.wagle.wagleserver.entity.BoothReview;
+import com.wagle.wagleserver.exception.UnauthorizedException;
 import com.wagle.wagleserver.service.BoothReviewService;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.http.HttpStatus;
@@ -26,7 +27,7 @@ public class BoothReviewController {
                                                      HttpSession session) {
         Long loginUserId = (Long) session.getAttribute("userId");
         if (loginUserId == null) {
-            throw new RuntimeException("로그인이 필요합니다.");
+            throw new UnauthorizedException();
         }
         BoothReview review = boothReviewService.createReview(boothId, request, loginUserId);
         return ResponseEntity.status(HttpStatus.CREATED).body(review);
@@ -37,8 +38,4 @@ public class BoothReviewController {
         return ResponseEntity.ok(boothReviewService.getReviewsByBooth(boothId));
     }
 
-    @ExceptionHandler(RuntimeException.class)
-    public ResponseEntity<String> handleRuntimeException(RuntimeException e) {
-        return ResponseEntity.badRequest().body(e.getMessage());
-    }
 }

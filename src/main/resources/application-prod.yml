@@ -7,7 +7,7 @@ spring:
 
   jpa:
     hibernate:
-      ddl-auto: none 
+      ddl-auto: ${JPA_DDL_AUTO:update}  # 테이블 생성 후 none/validate로 변경 가능
     show-sql: false
   mail:
     host: smtp.gmail.com
@@ -20,3 +20,19 @@ spring:
           auth: true
           starttls:
             enable: true
+
+app:
+  cors:
+    # 예: CORS_ALLOWED_ORIGINS=http://localhost:5173,https://배포프론트주소
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://service.gsmsv.site:23133,https://wagle.https.gsmsv.site}
+
+server:
+  forward-headers-strategy: framework
+  servlet:
+    session:
+      cookie:
+        # 프론트(service.gsmsv.site:23133)와 백엔드(service.gsmsv.site:22133)는 포트만 달라서 same-site.
+        # 따라서 Lax로 http에서도 쿠키가 붙음. HTTPS 적용 시 프론트/백엔드를 함께 적용하고 SESSION_COOKIE_SECURE=true 로 변경.
+        # (SameSite=None 은 Secure 필수라 http에서는 쿠키가 거부됨)
+        same-site: ${SESSION_COOKIE_SAME_SITE:lax}
+        secure: ${SESSION_COOKIE_SECURE:false}

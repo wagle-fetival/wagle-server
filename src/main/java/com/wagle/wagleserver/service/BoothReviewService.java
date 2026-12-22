@@ -11,12 +11,17 @@ import java.util.List;
 public class BoothReviewService {
 
     private final BoothReviewRepository boothReviewRepository;
+    private final ModerationService moderationService;
 
-    public BoothReviewService(BoothReviewRepository boothReviewRepository) {
+    public BoothReviewService(BoothReviewRepository boothReviewRepository, ModerationService moderationService) {
         this.boothReviewRepository = boothReviewRepository;
+        this.moderationService = moderationService;
     }
 
     public BoothReview createReview(Long boothId, BoothReviewCreateRequest request, Long loginUserId) {
+        // 욕설이 감지되면 저장하지 않고 400 PROFANITY_DETECTED
+        moderationService.assertClean(request.getContent(), loginUserId, ModerationService.ACTION_BLOCKED_REVIEW);
+
         BoothReview review = new BoothReview();
         review.setBoothId(boothId);
         review.setUserId(loginUserId);
