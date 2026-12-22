@@ -36,7 +36,15 @@ public enum ErrorCode {
     UNAUTHORIZED(HttpStatus.UNAUTHORIZED, "로그인이 필요합니다."),
     FORBIDDEN(HttpStatus.FORBIDDEN, "본인 계정만 수정/삭제할 수 있습니다."),
     BAD_REQUEST(HttpStatus.BAD_REQUEST, "잘못된 요청입니다."),
-    INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "서버 오류가 발생했습니다. 잠시 후 다시 시도해주세요.");
+    INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "서버 오류가 발생했습니다. 잠시 후 다시 시도해주세요."),
+
+    // 카테고리 / 위치 관리 (관리자)
+    CATEGORY_NAME_INVALID(HttpStatus.BAD_REQUEST, "카테고리 이름은 1~50자여야 합니다."),
+    CATEGORY_NAME_DUPLICATED(HttpStatus.CONFLICT, "이미 있는 카테고리 이름입니다."),
+    CATEGORY_IN_USE(HttpStatus.CONFLICT, "이 카테고리를 사용하는 부스가 있어 삭제할 수 없습니다."),
+    LOCATION_NAME_INVALID(HttpStatus.BAD_REQUEST, "위치 이름은 1~50자여야 합니다."),
+    LOCATION_NAME_DUPLICATED(HttpStatus.CONFLICT, "이미 있는 위치 이름입니다."),
+    LOCATION_IN_USE(HttpStatus.CONFLICT, "이 위치를 사용하는 부스나 공연이 있어 삭제할 수 없습니다.");
 
     private final HttpStatus status;
     private final String message;
