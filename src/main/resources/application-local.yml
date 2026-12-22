@@ -1,8 +1,12 @@
 spring:
+  # 프로젝트 루트의 .env(KEY=VALUE)를 읽어 아래 ${...} 값을 채운다. .env는 .gitignore 처리됨 (.env.example 참고)
+  config:
+    import: optional:file:.env[.properties]
+
   datasource:
     url: jdbc:mysql://localhost:3306/wagle?serverTimezone=Asia/Seoul&useSSL=false&allowPublicKeyRetrieval=true
-    username: root
-    password: 1234        # ← 101719에서 1234로 변경
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
     driver-class-name: com.mysql.cj.jdbc.Driver
 
   jpa:
@@ -16,8 +20,8 @@ spring:
   mail:
     host: smtp.gmail.com
     port: 587
-    username: wagle.festival@gmail.com
-    password: xdtngglfxegkpumd
+    username: ${MAIL_USERNAME}
+    password: ${MAIL_PASSWORD}
     properties:
       mail:
         smtp:
