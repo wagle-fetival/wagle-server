@@ -22,6 +22,8 @@ public enum ErrorCode {
     // 관리자 / 채팅
     ADMIN_ONLY(HttpStatus.FORBIDDEN, "관리자만 사용할 수 있습니다."),
     CHAT_LOCKED(HttpStatus.FORBIDDEN, "현재 채팅이 잠겨 있습니다."),
+    CHAT_CONTENT_EMPTY(HttpStatus.BAD_REQUEST, "메시지 내용을 입력해주세요."),
+    CHAT_CONTENT_TOO_LONG(HttpStatus.BAD_REQUEST, "메시지는 200자 이하여야 합니다."),
 
     // 욕설 검열 (채팅, 후기)
     PROFANITY_DETECTED(HttpStatus.BAD_REQUEST, "부적절한 언어가 감지되었습니다."),
