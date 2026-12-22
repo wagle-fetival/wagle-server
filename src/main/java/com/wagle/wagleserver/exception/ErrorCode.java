@@ -6,8 +6,9 @@ import org.springframework.http.HttpStatus;
 public enum ErrorCode {
 
     // 로그인
-    EMAIL_NOT_FOUND(HttpStatus.BAD_REQUEST, "존재하지 않는 이메일입니다."),
-    PASSWORD_MISMATCH(HttpStatus.BAD_REQUEST, "비밀번호가 일치하지 않습니다."),
+    EMAIL_NOT_FOUND(HttpStatus.BAD_REQUEST, "일치하는 회원 정보가 없습니다."),
+    PASSWORD_MISMATCH(HttpStatus.BAD_REQUEST, "비밀번호가 올바르지 않습니다."),
+    SAME_AS_CURRENT_PASSWORD(HttpStatus.BAD_REQUEST, "새 비밀번호는 현재 비밀번호와 달라야 합니다."), // 회원정보 수정
 
     // 인증번호 / 회원가입
     EMAIL_DOMAIN_NOT_ALLOWED(HttpStatus.BAD_REQUEST, "gsm.hs.kr 이메일만 가입 가능합니다."),
