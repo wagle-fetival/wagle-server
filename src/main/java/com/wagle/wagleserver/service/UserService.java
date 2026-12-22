@@ -38,6 +38,8 @@ public class UserService {
             throw new BusinessException(ErrorCode.INVALID_PASSWORD_FORMAT);
         }
 
+        String name = normalizeName(request.getNickname());
+
         if (userRepository.existsByEmail(request.getEmail())) {
             throw new BusinessException(ErrorCode.EMAIL_DUPLICATED);
         }
@@ -49,10 +51,19 @@ public class UserService {
         User user = new User();
         user.setEmail(request.getEmail());
         user.setPassword(passwordEncoder.encode(request.getPassword()));
-        user.setName(request.getNickname());
+        user.setName(name);
         user.setRole("USER");
 
         return userRepository.save(user);
+    }
+
+    /** 이름: 앞뒤 공백 제거 후 한글 2~5자만 허용 */
+    private String normalizeName(String name) {
+        String trimmed = name == null ? "" : name.trim();
+        if (!trimmed.matches("^[가-힣]{2,5}$")) {
+            throw new BusinessException(ErrorCode.INVALID_NAME);
+        }
+        return trimmed;
     }
 
     private boolean isValidPassword(String password) {
@@ -81,7 +92,7 @@ public class UserService {
                 .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 유저입니다."));
 
         if (request.getNickname() != null && !request.getNickname().isBlank()) {
-            user.setName(request.getNickname());
+            user.setName(normalizeName(request.getNickname()));
         }
 
         if (request.getProfileImage() != null && !request.getProfileImage().isBlank()) {
