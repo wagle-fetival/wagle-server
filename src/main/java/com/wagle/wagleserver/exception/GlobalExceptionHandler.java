@@ -17,6 +17,7 @@ import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.multipart.support.MissingServletRequestPartException;
 import org.springframework.web.servlet.NoHandlerFoundException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
@@ -105,6 +106,9 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         }
         if (ex instanceof HttpRequestMethodNotSupportedException) {
             return ErrorResponse.of(ErrorCode.METHOD_NOT_ALLOWED);
+        }
+        if (ex instanceof MaxUploadSizeExceededException) {
+            return ErrorResponse.of(ErrorCode.FILE_TOO_LARGE);
         }
         if (ex instanceof HttpMediaTypeNotSupportedException) {
             return ErrorResponse.of(ErrorCode.UNSUPPORTED_MEDIA_TYPE);
