@@ -91,7 +91,9 @@ public class UserService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 유저입니다."));
 
-        if (request.getNickname() != null && !request.getNickname().isBlank()) {
+        // 기존 이름을 그대로 보낸 경우는 검사하지 않음 (규칙 도입 전 가입자가 다른 항목만 수정할 수 있도록)
+        if (request.getNickname() != null && !request.getNickname().isBlank()
+                && !request.getNickname().trim().equals(user.getName())) {
             user.setName(normalizeName(request.getNickname()));
         }
 

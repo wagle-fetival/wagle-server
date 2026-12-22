@@ -126,6 +126,18 @@ class UserServiceTest {
         assertThat(user.getName()).isEqualTo("김와글");
     }
 
+    @Test
+    void 규칙_도입_전_이름을_그대로_보내면_검증하지_않고_다른_항목_수정_가능() {
+        user.setName("qa유저");
+        UserUpdateRequest request = request(CURRENT, "NewPass1!");
+        request.setNickname("qa유저");
+
+        userService.updateUser(1L, request);
+
+        assertThat(user.getName()).isEqualTo("qa유저");
+        assertThat(encoder.matches("NewPass1!", user.getPassword())).isTrue();
+    }
+
     private SignupRequest signup(String name) {
         SignupRequest request = new SignupRequest();
         request.setEmail("new@gsm.hs.kr");
