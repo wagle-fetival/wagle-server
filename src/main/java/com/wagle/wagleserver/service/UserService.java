@@ -92,6 +92,13 @@ public class UserService {
             if (request.getCurrentPassword() == null || !passwordEncoder.matches(request.getCurrentPassword(), user.getPassword())) {
                 throw new BusinessException(ErrorCode.PASSWORD_MISMATCH);
             }
+            // 가입 때와 같은 형식 검사
+            if (!isValidPassword(request.getNewPassword())) {
+                throw new BusinessException(ErrorCode.INVALID_PASSWORD_FORMAT);
+            }
+            if (passwordEncoder.matches(request.getNewPassword(), user.getPassword())) {
+                throw new BusinessException(ErrorCode.SAME_AS_CURRENT_PASSWORD);
+            }
             user.setPassword(passwordEncoder.encode(request.getNewPassword()));
         }
 
