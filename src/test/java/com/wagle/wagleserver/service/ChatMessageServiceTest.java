@@ -1,0 +1,138 @@
+package com.wagle.wagleserver.service;
+
+import com.wagle.wagleserver.dto.ChatMessageResponse;
+import com.wagle.wagleserver.entity.ChatMessage;
+import com.wagle.wagleserver.entity.User;
+import com.wagle.wagleserver.exception.BusinessException;
+import com.wagle.wagleserver.exception.ErrorCode;
+import com.wagle.wagleserver.repository.ChatMessageRepository;
+import com.wagle.wagleserver.repository.FestivalRepository;
+import com.wagle.wagleserver.repository.UserRepository;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+import org.mockito.InOrder;
+
+import java.util.List;
+import java.util.Optional;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.inOrder;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+class ChatMessageServiceTest {
+
+    private ChatMessageRepository chatMessageRepository;
+    private FestivalRepository festivalRepository;
+    private ChatLockService chatLockService;
+    private ModerationService moderationService;
+    private UserRepository userRepository;
+    private ChatMessageService chatMessageService;
+
+    @BeforeEach
+    void setUp() {
+        chatMessageRepository = mock(ChatMessageRepository.class);
+        festivalRepository = mock(FestivalRepository.class);
+        chatLockService = mock(ChatLockService.class);
+        moderationService = mock(ModerationService.class);
+        userRepository = mock(UserRepository.class);
+        chatMessageService = new ChatMessageService(chatMessageRepository, festivalRepository, chatLockService,
+                moderationService, userRepository);
+        when(userRepository.findById(5L)).thenReturn(Optional.of(user(5L, "철수")));
+        when(chatMessageRepository.save(any())).thenAnswer(invocation -> {
+            ChatMessage message = invocation.getArgument(0);
+            message.setId(10L);
+            return message;
+        });
+        when(festivalRepository.existsById(1L)).thenReturn(true);
+    }
+
+    @Test
+    void 전송_잠금확인_검열_후_저장_응답에_userId와_이름_포함() {
+        ChatMessageResponse response = chatMessageService.send(1L, "  화이팅  ", 5L);
+
+        InOrder order = inOrder(chatLockService, moderationService, chatMessageRepository);
+        order.verify(chatLockService).assertNotLocked(1L);
+        order.verify(moderationService).assertClean("화이팅", 5L, ModerationService.ACTION_BLOCKED_CHAT);
+        ArgumentCaptor<ChatMessage> saved = ArgumentCaptor.forClass(ChatMessage.class);
+        order.verify(chatMessageRepository).save(saved.capture());
+
+        assertThat(saved.getValue().getUserId()).isEqualTo(5L);
+        assertThat(response.messageId()).isEqualTo(10L);
+        assertThat(response.content()).isEqualTo("화이팅");
+        assertThat(response.userId()).isEqualTo(5L);
+        assertThat(response.name()).isEqualTo("철수");
+    }
+
+    @Test
+    void 잠겨있으면_검열과_저장_안함() {
+        doThrow(new BusinessException(ErrorCode.CHAT_LOCKED)).when(chatLockService).assertNotLocked(1L);
+
+        assertThatThrownBy(() -> chatMessageService.send(1L, "화이팅", 5L))
+                .isInstanceOf(BusinessException.class);
+        verify(moderationService, never()).assertClean(any(), any(), any());
+        verify(chatMessageRepository, never()).save(any());
+    }
+
+    @Test
+    void 빈_내용과_200자_초과는_400() {
+        assertThatThrownBy(() -> chatMessageService.send(1L, "   ", 5L))
+                .extracting(e -> ((BusinessException) e).getErrorCode())
+                .isEqualTo(ErrorCode.CHAT_CONTENT_EMPTY);
+        assertThatThrownBy(() -> chatMessageService.send(1L, "a".repeat(201), 5L))
+                .extracting(e -> ((BusinessException) e).getErrorCode())
+                .isEqualTo(ErrorCode.CHAT_CONTENT_TOO_LONG);
+        verify(chatMessageRepository, never()).save(any());
+    }
+
+    @Test
+    void afterId_없으면_최신50개를_오래된순으로_이름_포함() {
+        when(chatMessageRepository.findTop50ByFestivalIdOrderByIdDesc(1L))
+                .thenReturn(List.of(message(3L, 6L), message(2L, 99L), message(1L, 5L)));
+        when(userRepository.findAllById(any())).thenReturn(List.of(user(5L, "철수"), user(6L, "영희")));
+
+        List<ChatMessageResponse> result = chatMessageService.getMessages(1L, null);
+
+        assertThat(result).extracting(ChatMessageResponse::messageId).containsExactly(1L, 2L, 3L);
+        // 99번은 탈퇴한 사용자 → null
+        assertThat(result).extracting(ChatMessageResponse::userId).containsExactly(5L, 99L, 6L);
+        assertThat(result).extracting(ChatMessageResponse::name).containsExactly("철수", null, "영희");
+    }
+
+    @Test
+    void afterId_있으면_이후_메시지() {
+        when(chatMessageRepository.findTop100ByFestivalIdAndIdGreaterThanOrderByIdAsc(1L, 2L))
+                .thenReturn(List.of(message(3L, 5L), message(4L, 5L)));
+
+        assertThat(chatMessageService.getMessages(1L, 2L))
+                .extracting(ChatMessageResponse::messageId).containsExactly(3L, 4L);
+    }
+
+    @Test
+    void 없는_축제_조회는_예외() {
+        assertThatThrownBy(() -> chatMessageService.getMessages(999L, null))
+                .hasMessage("축제를 찾을 수 없습니다.");
+    }
+
+    private ChatMessage message(Long id, Long userId) {
+        ChatMessage message = new ChatMessage();
+        message.setId(id);
+        message.setFestivalId(1L);
+        message.setUserId(userId);
+        message.setContent("m" + id);
+        return message;
+    }
+
+    private User user(Long id, String name) {
+        User user = new User();
+        user.setUserId(id);
+        user.setName(name);
+        return user;
+    }
+}
