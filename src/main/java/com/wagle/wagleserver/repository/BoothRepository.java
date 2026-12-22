@@ -20,6 +20,7 @@ public interface BoothRepository extends JpaRepository<Booth, Long> {
             where (b.isDeleted = false or b.isDeleted is null)
               and (:festivalId is null or b.festivalId = :festivalId)
               and (:categoryId is null or b.categoryId = :categoryId)
+              and (:grade is null or b.grade = :grade)
               and (:keywordPattern is null
                    or lower(b.name) like :keywordPattern escape '!'
                    or b.categoryId in (select c.id from Category c
@@ -28,5 +29,6 @@ public interface BoothRepository extends JpaRepository<Booth, Long> {
             """)
     List<Booth> search(@Param("festivalId") Long festivalId,
                        @Param("categoryId") Long categoryId,
+                       @Param("grade") Integer grade,
                        @Param("keywordPattern") String keywordPattern);
 }
