@@ -7,6 +7,8 @@ import com.wagle.wagleserver.dto.BoothResponse;
 import com.wagle.wagleserver.entity.Booth;
 import com.wagle.wagleserver.entity.Category;
 import com.wagle.wagleserver.entity.Location;
+import com.wagle.wagleserver.exception.BusinessException;
+import com.wagle.wagleserver.exception.ErrorCode;
 import com.wagle.wagleserver.repository.BoothRepository;
 import com.wagle.wagleserver.repository.CategoryRepository;
 import com.wagle.wagleserver.repository.LocationRepository;
@@ -60,6 +62,7 @@ public class BoothService {
         booth.setUserId(loginUserId); // body의 userId는 무시하고 세션 유저 사용
         booth.setCategoryId(request.getCategoryId());
         booth.setLocationId(request.getLocationId());
+        booth.setGrade(validateGrade(request.getGrade()));
         booth.setName(request.getName());
         booth.setDescription(request.getDescription());
         booth.setPassword(request.getPassword());
@@ -84,6 +87,14 @@ public class BoothService {
         return boothRepository.search(festivalId, categoryId, keywordPattern);
     }
 
+    /** 학년은 1~3만 허용. null(미지정)은 그대로 통과 */
+    private Integer validateGrade(Integer grade) {
+        if (grade != null && (grade < 1 || grade > 3)) {
+            throw new BusinessException(ErrorCode.INVALID_GRADE);
+        }
+        return grade;
+    }
+
     public Optional<Booth> getBooth(Long boothId) {
         return boothRepository.findById(boothId);
     }
@@ -106,6 +117,10 @@ public class BoothService {
 
     if (request.getDescription() != null && !request.getDescription().isBlank()) {
         booth.setDescription(request.getDescription());
+    }
+
+    if (request.getGrade() != null) {
+        booth.setGrade(validateGrade(request.getGrade()));
     }
 
     return boothRepository.save(booth);
