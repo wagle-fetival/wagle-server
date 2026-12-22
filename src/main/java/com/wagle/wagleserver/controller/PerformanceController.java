@@ -3,6 +3,7 @@ package com.wagle.wagleserver.controller;
 import com.wagle.wagleserver.dto.PerformanceCreateRequest;
 import com.wagle.wagleserver.dto.PerformanceUpdateRequest;
 import com.wagle.wagleserver.dto.PerformanceDeleteRequest;
+import com.wagle.wagleserver.dto.PerformanceResponse;
 import com.wagle.wagleserver.entity.Performance;
 import com.wagle.wagleserver.exception.UnauthorizedException;
 import com.wagle.wagleserver.service.PerformanceService;
@@ -24,30 +25,31 @@ public class PerformanceController {
     }
 
     @PostMapping
-    public ResponseEntity<Performance> createPerformance(@RequestBody PerformanceCreateRequest request,
+    public ResponseEntity<PerformanceResponse> createPerformance(@RequestBody PerformanceCreateRequest request,
                                                          HttpSession session) {
         Long loginUserId = (Long) session.getAttribute("userId");
         if (loginUserId == null) {
             throw new UnauthorizedException();
         }
         Performance performance = performanceService.createPerformance(request, loginUserId);
-        return ResponseEntity.status(HttpStatus.CREATED).body(performance);
+        return ResponseEntity.status(HttpStatus.CREATED).body(performanceService.toResponse(performance));
     }
 
+    // 예: /api/perfor?festivalId=1 (festivalId 생략 시 전체)
     @GetMapping
-    public ResponseEntity<List<Performance>> getAllPerformances() {
-        return ResponseEntity.ok(performanceService.getAllPerformances());
+    public ResponseEntity<List<PerformanceResponse>> getAllPerformances(@RequestParam(required = false) Long festivalId) {
+        return ResponseEntity.ok(performanceService.toResponses(performanceService.getPerformances(festivalId)));
     }
 
     @GetMapping("/{performanceId}")
-    public ResponseEntity<Performance> getPerformance(@PathVariable Long performanceId) {
+    public ResponseEntity<PerformanceResponse> getPerformance(@PathVariable Long performanceId) {
         Performance performance = performanceService.getPerformance(performanceId)
                 .orElseThrow(() -> new RuntimeException("공연을 찾을 수 없습니다."));
-        return ResponseEntity.ok(performance);
+        return ResponseEntity.ok(performanceService.toResponse(performance));
     }
 
     @PatchMapping("/{performanceId}")
-    public ResponseEntity<Performance> updatePerformance(@PathVariable Long performanceId,
+    public ResponseEntity<PerformanceResponse> updatePerformance(@PathVariable Long performanceId,
                                                            @RequestBody PerformanceUpdateRequest request,
                                                            HttpSession session) {
         Long loginUserId = (Long) session.getAttribute("userId");
@@ -55,7 +57,7 @@ public class PerformanceController {
             throw new UnauthorizedException();
         }
         Performance performance = performanceService.updatePerformance(performanceId, request, loginUserId);
-        return ResponseEntity.ok(performance);
+        return ResponseEntity.ok(performanceService.toResponse(performance));
     }
 
     @DeleteMapping("/{performanceId}")

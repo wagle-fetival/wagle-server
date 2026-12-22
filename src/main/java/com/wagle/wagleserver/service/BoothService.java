@@ -3,20 +3,55 @@ package com.wagle.wagleserver.service;
 import com.wagle.wagleserver.dto.BoothCreateRequest;
 import com.wagle.wagleserver.dto.BoothUpdateRequest;
 import com.wagle.wagleserver.dto.BoothDeleteRequest;
+import com.wagle.wagleserver.dto.BoothResponse;
 import com.wagle.wagleserver.entity.Booth;
+import com.wagle.wagleserver.entity.Category;
+import com.wagle.wagleserver.entity.Location;
 import com.wagle.wagleserver.repository.BoothRepository;
+import com.wagle.wagleserver.repository.CategoryRepository;
+import com.wagle.wagleserver.repository.LocationRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 public class BoothService {
 
     private final BoothRepository boothRepository;
+    private final CategoryRepository categoryRepository;
+    private final LocationRepository locationRepository;
 
-    public BoothService(BoothRepository boothRepository) {
+    public BoothService(BoothRepository boothRepository,
+                        CategoryRepository categoryRepository,
+                        LocationRepository locationRepository) {
         this.boothRepository = boothRepository;
+        this.categoryRepository = categoryRepository;
+        this.locationRepository = locationRepository;
+    }
+
+    /** 부스 1건을 카테고리/위치 이름이 포함된 응답으로 변환 */
+    public BoothResponse toResponse(Booth booth) {
+        String categoryName = booth.getCategoryId() == null ? null
+                : categoryRepository.findById(booth.getCategoryId()).map(Category::getName).orElse(null);
+        String locationName = booth.getLocationId() == null ? null
+                : locationRepository.findById(booth.getLocationId()).map(Location::getName).orElse(null);
+        return BoothResponse.of(booth, categoryName, locationName);
+    }
+
+    /** 부스 목록 변환. 카테고리/위치는 한 번에 조회해서 N+1 쿼리를 피한다 */
+    public List<BoothResponse> toResponses(List<Booth> booths) {
+        Map<Long, String> categoryNames = categoryRepository.findAll().stream()
+                .collect(Collectors.toMap(Category::getId, Category::getName));
+        Map<Long, String> locationNames = locationRepository.findAll().stream()
+                .collect(Collectors.toMap(Location::getId, Location::getName));
+        return booths.stream()
+                .map(booth -> BoothResponse.of(booth,
+                        booth.getCategoryId() == null ? null : categoryNames.get(booth.getCategoryId()),
+                        booth.getLocationId() == null ? null : locationNames.get(booth.getLocationId())))
+                .toList();
     }
 
     public Booth createBooth(BoothCreateRequest request, Long loginUserId) {
@@ -33,11 +68,20 @@ public class BoothService {
         return boothRepository.save(booth);
     }
 
-    public List<Booth> getAllBooths() {
-        return boothRepository.findAll()
-                .stream()
-                .filter(booth -> !booth.getIsDeleted())
-                .toList();
+    /**
+     * 삭제되지 않은 부스 검색. 모든 조건은 선택.
+     * keyword는 부스 이름 또는 카테고리 이름에 포함되면 매칭 (대소문자 무시, 앞뒤 공백 제거)
+     */
+    public List<Booth> searchBooths(Long festivalId, String keyword, Long categoryId) {
+        String keywordPattern = null;
+        if (keyword != null && !keyword.isBlank()) {
+            String escaped = keyword.trim().toLowerCase()
+                    .replace("!", "!!")
+                    .replace("%", "!%")
+                    .replace("_", "!_");
+            keywordPattern = "%" + escaped + "%";
+        }
+        return boothRepository.search(festivalId, categoryId, keywordPattern);
     }
 
     public Optional<Booth> getBooth(Long boothId) {

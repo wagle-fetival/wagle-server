@@ -8,6 +8,7 @@ public class PerformanceCreateRequest {
     private Long userId;
     private Long locationId;
     private String performer;
+    private String genre;
     private String description;
     private LocalDateTime startTime;
     private LocalDateTime endTime;
@@ -24,6 +25,9 @@ public class PerformanceCreateRequest {
 
     public String getPerformer() { return performer; }
     public void setPerformer(String performer) { this.performer = performer; }
+
+    public String getGenre() { return genre; }
+    public void setGenre(String genre) { this.genre = genre; }
 
     public String getDescription() { return description; }
     public void setDescription(String description) { this.description = description; }
