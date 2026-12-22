@@ -19,6 +19,12 @@ public enum ErrorCode {
     VERIFICATION_CODE_MISMATCH(HttpStatus.BAD_REQUEST, "인증번호가 일치하지 않습니다."),
     EMAIL_NOT_VERIFIED(HttpStatus.BAD_REQUEST, "이메일 인증이 필요합니다."),
     INVALID_PASSWORD_FORMAT(HttpStatus.BAD_REQUEST, "비밀번호는 영어, 숫자, 특수문자를 포함한 8자 이상이어야 합니다."),
+    INVALID_NAME(HttpStatus.BAD_REQUEST, "이름은 한글 2~5자여야 합니다."),
+
+    // 프로필 사진
+    PROFILE_IMAGE_EMPTY(HttpStatus.BAD_REQUEST, "업로드할 이미지 파일을 선택해주세요."),
+    PROFILE_IMAGE_INVALID_TYPE(HttpStatus.BAD_REQUEST, "이미지는 jpg, png, webp 파일만 업로드할 수 있습니다."),
+    FILE_TOO_LARGE(HttpStatus.CONTENT_TOO_LARGE, "파일은 5MB 이하여야 합니다."),
 
     // 공연
     INVALID_GENRE_LENGTH(HttpStatus.BAD_REQUEST, "장르는 50자 이하여야 합니다."),
@@ -36,6 +42,12 @@ public enum ErrorCode {
     UNAUTHORIZED(HttpStatus.UNAUTHORIZED, "로그인이 필요합니다."),
     FORBIDDEN(HttpStatus.FORBIDDEN, "본인 계정만 수정/삭제할 수 있습니다."),
     BAD_REQUEST(HttpStatus.BAD_REQUEST, "잘못된 요청입니다."),
+    INVALID_PARAMETER(HttpStatus.BAD_REQUEST, "요청 값의 형식이 올바르지 않습니다."),
+    MISSING_PARAMETER(HttpStatus.BAD_REQUEST, "필수 요청 값이 없습니다."),
+    INVALID_REQUEST_BODY(HttpStatus.BAD_REQUEST, "요청 본문(JSON) 형식이 올바르지 않습니다."),
+    NOT_FOUND(HttpStatus.NOT_FOUND, "요청한 주소를 찾을 수 없습니다."),
+    METHOD_NOT_ALLOWED(HttpStatus.METHOD_NOT_ALLOWED, "지원하지 않는 요청 방식입니다."),
+    UNSUPPORTED_MEDIA_TYPE(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "지원하지 않는 Content-Type입니다."),
     INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "서버 오류가 발생했습니다. 잠시 후 다시 시도해주세요."),
 
     // 카테고리 / 위치 관리 (관리자)
@@ -44,7 +56,10 @@ public enum ErrorCode {
     CATEGORY_IN_USE(HttpStatus.CONFLICT, "이 카테고리를 사용하는 부스가 있어 삭제할 수 없습니다."),
     LOCATION_NAME_INVALID(HttpStatus.BAD_REQUEST, "위치 이름은 1~50자여야 합니다."),
     LOCATION_NAME_DUPLICATED(HttpStatus.CONFLICT, "이미 있는 위치 이름입니다."),
-    LOCATION_IN_USE(HttpStatus.CONFLICT, "이 위치를 사용하는 부스나 공연이 있어 삭제할 수 없습니다.");
+    LOCATION_IN_USE(HttpStatus.CONFLICT, "이 위치를 사용하는 부스나 공연이 있어 삭제할 수 없습니다."),
+
+    // 부스 학년
+    INVALID_GRADE(HttpStatus.BAD_REQUEST, "학년은 1~3 중 하나여야 합니다.");
 
     private final HttpStatus status;
     private final String message;

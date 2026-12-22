@@ -1,3 +1,13 @@
 spring:
   profiles:
     active: local
+  servlet:
+    multipart:
+      # 프로필 사진 업로드 최대 크기 (넘으면 413 FILE_TOO_LARGE)
+      max-file-size: 5MB
+      max-request-size: 6MB
+
+app:
+  upload:
+    # 업로드 파일 저장 폴더. 배포 서버는 UPLOAD_DIR=/app/uploads + docker 볼륨으로 유지
+    dir: ${UPLOAD_DIR:./uploads}

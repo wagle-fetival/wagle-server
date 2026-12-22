@@ -37,12 +37,13 @@ public class BoothController {
         return ResponseEntity.status(HttpStatus.CREATED).body(boothService.toResponse(booth));
     }
 
-    // 모든 조건은 선택. 예: /api/booths?festivalId=1&keyword=떡볶이&categoryId=2 (삭제된 부스 제외)
+    // 모든 조건은 선택. 예: /api/booths?festivalId=1&keyword=떡볶이&categoryId=2&grade=1 (삭제된 부스 제외)
     @GetMapping
     public ResponseEntity<List<BoothResponse>> getAllBooths(@RequestParam(required = false) Long festivalId,
                                                             @RequestParam(required = false) String keyword,
-                                                            @RequestParam(required = false) Long categoryId) {
-        List<Booth> booths = boothService.searchBooths(festivalId, keyword, categoryId);
+                                                            @RequestParam(required = false) Long categoryId,
+                                                            @RequestParam(required = false) Integer grade) {
+        List<Booth> booths = boothService.searchBooths(festivalId, keyword, categoryId, grade);
         return ResponseEntity.ok(boothService.toResponses(booths));
     }
 
