@@ -1,19 +1,28 @@
 package com.wagle.wagleserver.service;
 
+import com.wagle.wagleserver.dto.BoothCreateRequest;
 import com.wagle.wagleserver.dto.BoothResponse;
+import com.wagle.wagleserver.dto.BoothUpdateRequest;
 import com.wagle.wagleserver.entity.Booth;
 import com.wagle.wagleserver.entity.Category;
 import com.wagle.wagleserver.entity.Location;
+import com.wagle.wagleserver.exception.BusinessException;
+import com.wagle.wagleserver.exception.ErrorCode;
 import com.wagle.wagleserver.repository.BoothRepository;
 import com.wagle.wagleserver.repository.CategoryRepository;
 import com.wagle.wagleserver.repository.LocationRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -76,6 +85,81 @@ class BoothServiceTest {
         assertThat(response.boothId()).isEqualTo(10L);
         assertThat(response.categoryName()).isEqualTo("음식");
         assertThat(response.locationName()).isEqualTo("강당");
+    }
+
+    @Test
+    void 학년_필터는_그대로_쿼리에_전달() {
+        boothService.searchBooths(1L, null, null, 2);
+        verify(boothRepository).search(1L, null, 2, null);
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {0, 4, -1})
+    void 학년_필터가_범위_밖이면_INVALID_GRADE(int grade) {
+        assertThatThrownBy(() -> boothService.searchBooths(null, null, null, grade))
+                .isInstanceOf(BusinessException.class)
+                .extracting("errorCode").isEqualTo(ErrorCode.INVALID_GRADE);
+    }
+
+    @Test
+    void 등록시_학년_저장_응답에도_포함() {
+        when(boothRepository.save(any(Booth.class))).thenAnswer(inv -> inv.getArgument(0));
+        BoothCreateRequest request = createRequest(3);
+
+        Booth saved = boothService.createBooth(request, 7L);
+
+        assertThat(saved.getGrade()).isEqualTo(3);
+        assertThat(BoothResponse.of(saved, null, null).grade()).isEqualTo(3);
+    }
+
+    @Test
+    void 등록시_학년을_안_보내면_null() {
+        when(boothRepository.save(any(Booth.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        Booth saved = boothService.createBooth(createRequest(null), 7L);
+
+        assertThat(saved.getGrade()).isNull();
+    }
+
+    @Test
+    void 등록시_학년이_범위_밖이면_저장하지_않고_INVALID_GRADE() {
+        assertThatThrownBy(() -> boothService.createBooth(createRequest(5), 7L))
+                .isInstanceOf(BusinessException.class)
+                .extracting("errorCode").isEqualTo(ErrorCode.INVALID_GRADE);
+        verify(boothRepository, never()).save(any());
+    }
+
+    @Test
+    void 수정시_학년을_보내면_변경_안_보내면_유지() {
+        Booth booth = booth(10L, null, null);
+        booth.setUserId(7L);
+        booth.setPassword("1234");
+        booth.setGrade(1);
+        when(boothRepository.findById(10L)).thenReturn(Optional.of(booth));
+        when(boothRepository.save(any(Booth.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        assertThat(boothService.updateBooth(10L, updateRequest(null), 7L).getGrade()).isEqualTo(1);
+        assertThat(boothService.updateBooth(10L, updateRequest(2), 7L).getGrade()).isEqualTo(2);
+        assertThatThrownBy(() -> boothService.updateBooth(10L, updateRequest(9), 7L))
+                .isInstanceOf(BusinessException.class)
+                .extracting("errorCode").isEqualTo(ErrorCode.INVALID_GRADE);
+        assertThat(booth.getGrade()).isEqualTo(2);
+    }
+
+    private BoothCreateRequest createRequest(Integer grade) {
+        BoothCreateRequest request = new BoothCreateRequest();
+        request.setFestivalId(1L);
+        request.setName("떡볶이");
+        request.setPassword("1234");
+        request.setGrade(grade);
+        return request;
+    }
+
+    private BoothUpdateRequest updateRequest(Integer grade) {
+        BoothUpdateRequest request = new BoothUpdateRequest();
+        request.setPassword("1234");
+        request.setGrade(grade);
+        return request;
     }
 
     private Booth booth(Long id, Long categoryId, Long locationId) {
