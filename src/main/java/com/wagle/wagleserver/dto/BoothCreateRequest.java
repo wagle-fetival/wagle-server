@@ -6,6 +6,7 @@ public class BoothCreateRequest {
     private Long userId;
     private Long categoryId;
     private Long locationId;
+    private Integer grade;
     private String name;
     private String description;
     private String password;
@@ -40,6 +41,14 @@ public class BoothCreateRequest {
 
     public void setLocationId(Long locationId) {
         this.locationId = locationId;
+    }
+
+    public Integer getGrade() {
+        return grade;
+    }
+
+    public void setGrade(Integer grade) {
+        this.grade = grade;
     }
 
     public String getName() {

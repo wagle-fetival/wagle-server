@@ -29,6 +29,9 @@ public class Booth {
     @Column(name = "location_id")
     private Long locationId;
 
+    // 학년 (1~3). 지정하지 않으면 null
+    private Integer grade;
+
     @Column(nullable = false)
     private String name;
 

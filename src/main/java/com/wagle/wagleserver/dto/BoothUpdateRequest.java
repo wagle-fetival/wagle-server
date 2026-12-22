@@ -4,6 +4,7 @@ public class BoothUpdateRequest {
 
     private String name;
     private String description;
+    private Integer grade;
     private String password;
 
     public String getName() {
@@ -20,6 +21,14 @@ public class BoothUpdateRequest {
 
     public void setDescription(String description) {
         this.description = description;
+    }
+
+    public Integer getGrade() {
+        return grade;
+    }
+
+    public void setGrade(Integer grade) {
+        this.grade = grade;
     }
 
     public String getPassword() {
