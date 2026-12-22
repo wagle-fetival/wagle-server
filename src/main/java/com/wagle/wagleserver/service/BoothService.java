@@ -74,8 +74,10 @@ public class BoothService {
     /**
      * 삭제되지 않은 부스 검색. 모든 조건은 선택.
      * keyword는 부스 이름 또는 카테고리 이름에 포함되면 매칭 (대소문자 무시, 앞뒤 공백 제거)
+     * grade는 1~3 (범위 밖이면 INVALID_GRADE)
      */
-    public List<Booth> searchBooths(Long festivalId, String keyword, Long categoryId) {
+    public List<Booth> searchBooths(Long festivalId, String keyword, Long categoryId, Integer grade) {
+        validateGrade(grade);
         String keywordPattern = null;
         if (keyword != null && !keyword.isBlank()) {
             String escaped = keyword.trim().toLowerCase()
@@ -84,7 +86,7 @@ public class BoothService {
                     .replace("_", "!_");
             keywordPattern = "%" + escaped + "%";
         }
-        return boothRepository.search(festivalId, categoryId, keywordPattern);
+        return boothRepository.search(festivalId, categoryId, grade, keywordPattern);
     }
 
     /** 학년은 1~3만 허용. null(미지정)은 그대로 통과 */

@@ -35,20 +35,20 @@ class BoothServiceTest {
 
     @Test
     void 검색어가_없으면_패턴은_null() {
-        boothService.searchBooths(1L, "   ", null);
-        verify(boothRepository).search(1L, null, null);
+        boothService.searchBooths(1L, "   ", null, null);
+        verify(boothRepository).search(1L, null, null, null);
     }
 
     @Test
     void 검색어는_공백제거_소문자_부분일치_패턴으로_변환() {
-        boothService.searchBooths(null, "  VR ", 2L);
-        verify(boothRepository).search(null, 2L, "%vr%");
+        boothService.searchBooths(null, "  VR ", 2L, null);
+        verify(boothRepository).search(null, 2L, null, "%vr%");
     }
 
     @Test
     void LIKE_와일드카드는_이스케이프() {
-        boothService.searchBooths(null, "100%_!", null);
-        verify(boothRepository).search(null, null, "%100!%!_!!%");
+        boothService.searchBooths(null, "100%_!", null, null);
+        verify(boothRepository).search(null, null, null, "%100!%!_!!%");
     }
 
     @Test
