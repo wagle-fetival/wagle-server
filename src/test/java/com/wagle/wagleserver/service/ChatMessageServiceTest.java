@@ -2,16 +2,19 @@ package com.wagle.wagleserver.service;
 
 import com.wagle.wagleserver.dto.ChatMessageResponse;
 import com.wagle.wagleserver.entity.ChatMessage;
+import com.wagle.wagleserver.entity.User;
 import com.wagle.wagleserver.exception.BusinessException;
 import com.wagle.wagleserver.exception.ErrorCode;
 import com.wagle.wagleserver.repository.ChatMessageRepository;
 import com.wagle.wagleserver.repository.FestivalRepository;
+import com.wagle.wagleserver.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InOrder;
 
 import java.util.List;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -29,6 +32,7 @@ class ChatMessageServiceTest {
     private FestivalRepository festivalRepository;
     private ChatLockService chatLockService;
     private ModerationService moderationService;
+    private UserRepository userRepository;
     private ChatMessageService chatMessageService;
 
     @BeforeEach
@@ -37,7 +41,10 @@ class ChatMessageServiceTest {
         festivalRepository = mock(FestivalRepository.class);
         chatLockService = mock(ChatLockService.class);
         moderationService = mock(ModerationService.class);
-        chatMessageService = new ChatMessageService(chatMessageRepository, festivalRepository, chatLockService, moderationService);
+        userRepository = mock(UserRepository.class);
+        chatMessageService = new ChatMessageService(chatMessageRepository, festivalRepository, chatLockService,
+                moderationService, userRepository);
+        when(userRepository.findById(5L)).thenReturn(Optional.of(user(5L, "철수")));
         when(chatMessageRepository.save(any())).thenAnswer(invocation -> {
             ChatMessage message = invocation.getArgument(0);
             message.setId(10L);
@@ -47,7 +54,7 @@ class ChatMessageServiceTest {
     }
 
     @Test
-    void 전송_잠금확인_검열_후_저장_응답에_userId_없음() {
+    void 전송_잠금확인_검열_후_저장_응답에_닉네임_포함_userId_없음() {
         ChatMessageResponse response = chatMessageService.send(1L, "  화이팅  ", 5L);
 
         InOrder order = inOrder(chatLockService, moderationService, chatMessageRepository);
@@ -59,6 +66,7 @@ class ChatMessageServiceTest {
         assertThat(saved.getValue().getUserId()).isEqualTo(5L);
         assertThat(response.messageId()).isEqualTo(10L);
         assertThat(response.content()).isEqualTo("화이팅");
+        assertThat(response.nickname()).isEqualTo("철수");
         assertThat(ChatMessageResponse.class.getRecordComponents())
                 .extracting(c -> c.getName())
                 .doesNotContain("userId");
@@ -86,18 +94,22 @@ class ChatMessageServiceTest {
     }
 
     @Test
-    void afterId_없으면_최신50개를_오래된순으로() {
+    void afterId_없으면_최신50개를_오래된순으로_닉네임_포함() {
         when(chatMessageRepository.findTop50ByFestivalIdOrderByIdDesc(1L))
-                .thenReturn(List.of(message(3L), message(2L), message(1L)));
+                .thenReturn(List.of(message(3L, 6L), message(2L, 99L), message(1L, 5L)));
+        when(userRepository.findAllById(any())).thenReturn(List.of(user(5L, "철수"), user(6L, "영희")));
 
-        assertThat(chatMessageService.getMessages(1L, null))
-                .extracting(ChatMessageResponse::messageId).containsExactly(1L, 2L, 3L);
+        List<ChatMessageResponse> result = chatMessageService.getMessages(1L, null);
+
+        assertThat(result).extracting(ChatMessageResponse::messageId).containsExactly(1L, 2L, 3L);
+        // 99번은 탈퇴한 사용자 → null
+        assertThat(result).extracting(ChatMessageResponse::nickname).containsExactly("철수", null, "영희");
     }
 
     @Test
     void afterId_있으면_이후_메시지() {
         when(chatMessageRepository.findTop100ByFestivalIdAndIdGreaterThanOrderByIdAsc(1L, 2L))
-                .thenReturn(List.of(message(3L), message(4L)));
+                .thenReturn(List.of(message(3L, 5L), message(4L, 5L)));
 
         assertThat(chatMessageService.getMessages(1L, 2L))
                 .extracting(ChatMessageResponse::messageId).containsExactly(3L, 4L);
@@ -109,11 +121,19 @@ class ChatMessageServiceTest {
                 .hasMessage("축제를 찾을 수 없습니다.");
     }
 
-    private ChatMessage message(Long id) {
+    private ChatMessage message(Long id, Long userId) {
         ChatMessage message = new ChatMessage();
         message.setId(id);
         message.setFestivalId(1L);
+        message.setUserId(userId);
         message.setContent("m" + id);
         return message;
+    }
+
+    private User user(Long id, String name) {
+        User user = new User();
+        user.setUserId(id);
+        user.setName(name);
+        return user;
     }
 }

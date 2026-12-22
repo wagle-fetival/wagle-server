@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-/** 축제별 익명 응원 톡. 실시간 갱신은 GET ?afterId= 폴링 방식 */
+/** 축제별 응원 톡 (실명제: 보낸 사람 닉네임 표시). 실시간 갱신은 GET ?afterId= 폴링 방식 */
 @RestController
 @RequestMapping("/api/festival/{festivalId}/chat")
 public class ChatController {

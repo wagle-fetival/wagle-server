@@ -2,16 +2,21 @@ package com.wagle.wagleserver.service;
 
 import com.wagle.wagleserver.dto.ChatMessageResponse;
 import com.wagle.wagleserver.entity.ChatMessage;
+import com.wagle.wagleserver.entity.User;
 import com.wagle.wagleserver.exception.BusinessException;
 import com.wagle.wagleserver.exception.ErrorCode;
 import com.wagle.wagleserver.repository.ChatMessageRepository;
 import com.wagle.wagleserver.repository.FestivalRepository;
+import com.wagle.wagleserver.repository.UserRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 public class ChatMessageService {
@@ -22,20 +27,23 @@ public class ChatMessageService {
     private final FestivalRepository festivalRepository;
     private final ChatLockService chatLockService;
     private final ModerationService moderationService;
+    private final UserRepository userRepository;
 
     public ChatMessageService(ChatMessageRepository chatMessageRepository,
                               FestivalRepository festivalRepository,
                               ChatLockService chatLockService,
-                              ModerationService moderationService) {
+                              ModerationService moderationService,
+                              UserRepository userRepository) {
         this.chatMessageRepository = chatMessageRepository;
         this.festivalRepository = festivalRepository;
         this.chatLockService = chatLockService;
         this.moderationService = moderationService;
+        this.userRepository = userRepository;
     }
 
     /**
-     * 익명 응원 톡 전송. 순서: 내용 검사 → 채팅 잠금 확인(없는 축제면 400) → 욕설 검열 → 저장
-     * 작성자 userId는 관리/신고 대응용으로 DB에만 저장하고 응답에는 내려주지 않는다.
+     * 응원 톡 전송. 순서: 내용 검사 → 채팅 잠금 확인(없는 축제면 400) → 욕설 검열 → 저장
+     * 응답에는 보낸 사람 닉네임(users.name)을 포함하고 userId는 내려주지 않는다.
      */
     public ChatMessageResponse send(Long festivalId, String content, Long loginUserId) {
         String trimmed = content == null ? "" : content.trim();
@@ -53,7 +61,9 @@ public class ChatMessageService {
         message.setFestivalId(festivalId);
         message.setUserId(loginUserId);
         message.setContent(trimmed);
-        return ChatMessageResponse.from(chatMessageRepository.save(message));
+        ChatMessage saved = chatMessageRepository.save(message);
+        String nickname = userRepository.findById(loginUserId).map(User::getName).orElse(null);
+        return ChatMessageResponse.of(saved, nickname);
     }
 
     /**
@@ -71,7 +81,17 @@ public class ChatMessageService {
         } else {
             messages = chatMessageRepository.findTop100ByFestivalIdAndIdGreaterThanOrderByIdAsc(festivalId, afterId);
         }
-        return messages.stream().map(ChatMessageResponse::from).toList();
+        return toResponses(messages);
+    }
+
+    // 보낸 사람 닉네임은 한 번에 조회해서 N+1 쿼리를 피한다 (탈퇴한 사용자는 null)
+    private List<ChatMessageResponse> toResponses(List<ChatMessage> messages) {
+        List<Long> userIds = messages.stream().map(ChatMessage::getUserId).filter(Objects::nonNull).distinct().toList();
+        Map<Long, String> nicknames = userRepository.findAllById(userIds).stream()
+                .collect(Collectors.toMap(User::getUserId, User::getName));
+        return messages.stream()
+                .map(m -> ChatMessageResponse.of(m, m.getUserId() == null ? null : nicknames.get(m.getUserId())))
+                .toList();
     }
 
     public ChatMessage createMessage(ChatMessage message) {
