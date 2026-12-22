@@ -43,7 +43,7 @@ public class ChatMessageService {
 
     /**
      * 응원 톡 전송. 순서: 내용 검사 → 채팅 잠금 확인(없는 축제면 400) → 욕설 검열 → 저장
-     * 응답에는 보낸 사람 닉네임(users.name)을 포함하고 userId는 내려주지 않는다.
+     * 응답에는 보낸 사람 userId와 이름(users.name)을 포함한다.
      */
     public ChatMessageResponse send(Long festivalId, String content, Long loginUserId) {
         String trimmed = content == null ? "" : content.trim();
@@ -62,8 +62,8 @@ public class ChatMessageService {
         message.setUserId(loginUserId);
         message.setContent(trimmed);
         ChatMessage saved = chatMessageRepository.save(message);
-        String nickname = userRepository.findById(loginUserId).map(User::getName).orElse(null);
-        return ChatMessageResponse.of(saved, nickname);
+        String name = userRepository.findById(loginUserId).map(User::getName).orElse(null);
+        return ChatMessageResponse.of(saved, name);
     }
 
     /**
@@ -84,13 +84,13 @@ public class ChatMessageService {
         return toResponses(messages);
     }
 
-    // 보낸 사람 닉네임은 한 번에 조회해서 N+1 쿼리를 피한다 (탈퇴한 사용자는 null)
+    // 보낸 사람 이름은 한 번에 조회해서 N+1 쿼리를 피한다 (탈퇴한 사용자는 null)
     private List<ChatMessageResponse> toResponses(List<ChatMessage> messages) {
         List<Long> userIds = messages.stream().map(ChatMessage::getUserId).filter(Objects::nonNull).distinct().toList();
-        Map<Long, String> nicknames = userRepository.findAllById(userIds).stream()
+        Map<Long, String> names = userRepository.findAllById(userIds).stream()
                 .collect(Collectors.toMap(User::getUserId, User::getName));
         return messages.stream()
-                .map(m -> ChatMessageResponse.of(m, m.getUserId() == null ? null : nicknames.get(m.getUserId())))
+                .map(m -> ChatMessageResponse.of(m, m.getUserId() == null ? null : names.get(m.getUserId())))
                 .toList();
     }
 

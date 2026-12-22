@@ -54,7 +54,7 @@ class ChatMessageServiceTest {
     }
 
     @Test
-    void 전송_잠금확인_검열_후_저장_응답에_닉네임_포함_userId_없음() {
+    void 전송_잠금확인_검열_후_저장_응답에_userId와_이름_포함() {
         ChatMessageResponse response = chatMessageService.send(1L, "  화이팅  ", 5L);
 
         InOrder order = inOrder(chatLockService, moderationService, chatMessageRepository);
@@ -66,10 +66,8 @@ class ChatMessageServiceTest {
         assertThat(saved.getValue().getUserId()).isEqualTo(5L);
         assertThat(response.messageId()).isEqualTo(10L);
         assertThat(response.content()).isEqualTo("화이팅");
-        assertThat(response.nickname()).isEqualTo("철수");
-        assertThat(ChatMessageResponse.class.getRecordComponents())
-                .extracting(c -> c.getName())
-                .doesNotContain("userId");
+        assertThat(response.userId()).isEqualTo(5L);
+        assertThat(response.name()).isEqualTo("철수");
     }
 
     @Test
@@ -94,7 +92,7 @@ class ChatMessageServiceTest {
     }
 
     @Test
-    void afterId_없으면_최신50개를_오래된순으로_닉네임_포함() {
+    void afterId_없으면_최신50개를_오래된순으로_이름_포함() {
         when(chatMessageRepository.findTop50ByFestivalIdOrderByIdDesc(1L))
                 .thenReturn(List.of(message(3L, 6L), message(2L, 99L), message(1L, 5L)));
         when(userRepository.findAllById(any())).thenReturn(List.of(user(5L, "철수"), user(6L, "영희")));
@@ -103,7 +101,8 @@ class ChatMessageServiceTest {
 
         assertThat(result).extracting(ChatMessageResponse::messageId).containsExactly(1L, 2L, 3L);
         // 99번은 탈퇴한 사용자 → null
-        assertThat(result).extracting(ChatMessageResponse::nickname).containsExactly("철수", null, "영희");
+        assertThat(result).extracting(ChatMessageResponse::userId).containsExactly(5L, 99L, 6L);
+        assertThat(result).extracting(ChatMessageResponse::name).containsExactly("철수", null, "영희");
     }
 
     @Test
