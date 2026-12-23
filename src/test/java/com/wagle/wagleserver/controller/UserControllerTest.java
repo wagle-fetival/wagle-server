@@ -37,6 +37,7 @@ class UserControllerTest {
         user.setEmail("s00000@gsm.hs.kr");
         user.setPassword("hash");
         user.setName("김와글");
+        user.setStudentNumber(2101);
         user.setProfileImage("/uploads/profile/a.png");
         user.setRole("USER");
         when(userService.getUser(7L)).thenReturn(Optional.of(user));
@@ -45,10 +46,11 @@ class UserControllerTest {
     }
 
     @Test
-    void 비로그인_조회는_이메일만_null이고_나머지는_그대로() throws Exception {
+    void 비로그인_조회는_이메일과_학번만_null이고_나머지는_그대로() throws Exception {
         mockMvc.perform(get("/api/users/7"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.email").value(nullValue()))
+                .andExpect(jsonPath("$.studentNumber").value(nullValue()))
                 .andExpect(jsonPath("$.userId").value(7))
                 .andExpect(jsonPath("$.name").value("김와글"))
                 .andExpect(jsonPath("$.profileImage").value("/uploads/profile/a.png"))
@@ -57,17 +59,20 @@ class UserControllerTest {
     }
 
     @Test
-    void 다른_사용자가_조회해도_이메일은_null() throws Exception {
+    void 다른_사용자가_조회해도_이메일과_학번은_null() throws Exception {
         mockMvc.perform(get("/api/users/7").session(session(8L)))
                 .andExpect(status().isOk())
+                .andExpect(jsonPath("$.studentNumber").value(nullValue()))
                 .andExpect(jsonPath("$.email").value(nullValue()));
     }
 
     @Test
-    void 본인_조회와_me는_이메일을_내려준다() throws Exception {
+    void 본인_조회와_me는_이메일과_학번을_내려준다() throws Exception {
         mockMvc.perform(get("/api/users/7").session(session(7L)))
+                .andExpect(jsonPath("$.studentNumber").value(2101))
                 .andExpect(jsonPath("$.email").value("s00000@gsm.hs.kr"));
         mockMvc.perform(get("/api/users/me").session(session(7L)))
+                .andExpect(jsonPath("$.studentNumber").value(2101))
                 .andExpect(jsonPath("$.email").value("s00000@gsm.hs.kr"));
     }
 
