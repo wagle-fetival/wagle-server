@@ -1,6 +1,7 @@
 package com.wagle.wagleserver.service;
 
 import com.wagle.wagleserver.dto.BoothCreateRequest;
+import com.wagle.wagleserver.dto.BoothDeleteRequest;
 import com.wagle.wagleserver.dto.BoothResponse;
 import com.wagle.wagleserver.dto.BoothUpdateRequest;
 import com.wagle.wagleserver.entity.Booth;
@@ -29,9 +30,12 @@ import static org.mockito.Mockito.when;
 
 class BoothServiceTest {
 
+    private static final Long ADMIN = 100L;
+
     private BoothRepository boothRepository;
     private CategoryRepository categoryRepository;
     private LocationRepository locationRepository;
+    private AdminGuard adminGuard;
     private BoothService boothService;
 
     @BeforeEach
@@ -39,7 +43,9 @@ class BoothServiceTest {
         boothRepository = mock(BoothRepository.class);
         categoryRepository = mock(CategoryRepository.class);
         locationRepository = mock(LocationRepository.class);
-        boothService = new BoothService(boothRepository, categoryRepository, locationRepository);
+        adminGuard = mock(AdminGuard.class);
+        when(adminGuard.isAdmin(ADMIN)).thenReturn(true);
+        boothService = new BoothService(boothRepository, categoryRepository, locationRepository, adminGuard);
     }
 
     @Test
@@ -144,6 +150,58 @@ class BoothServiceTest {
                 .isInstanceOf(BusinessException.class)
                 .extracting("errorCode").isEqualTo(ErrorCode.INVALID_GRADE);
         assertThat(booth.getGrade()).isEqualTo(2);
+    }
+
+    @Test
+    void 관리자는_남의_부스를_비밀번호_없이_수정_삭제() {
+        Booth booth = ownedBooth();
+        when(boothRepository.save(any(Booth.class))).thenAnswer(inv -> inv.getArgument(0));
+        BoothUpdateRequest request = new BoothUpdateRequest();
+        request.setName("새 이름");
+
+        assertThat(boothService.updateBooth(10L, request, ADMIN).getName()).isEqualTo("새 이름");
+        assertThat(booth.getUserId()).isEqualTo(7L);
+
+        boothService.deleteBooth(10L, null, ADMIN);
+        assertThat(booth.getIsDeleted()).isTrue();
+    }
+
+    @Test
+    void 학생은_비밀번호를_알아도_남의_부스를_수정_삭제할_수_없다() {
+        ownedBooth();
+
+        assertThatThrownBy(() -> boothService.updateBooth(10L, updateRequest(2), 8L))
+                .hasMessage("본인이 등록한 부스만 수정할 수 있습니다.");
+        assertThatThrownBy(() -> boothService.deleteBooth(10L, deleteRequest("1234"), 8L))
+                .hasMessage("본인이 등록한 부스만 삭제할 수 있습니다.");
+        verify(boothRepository, never()).save(any());
+    }
+
+    @Test
+    void 학생은_본인_부스도_비밀번호가_맞아야_삭제() {
+        Booth booth = ownedBooth();
+
+        assertThatThrownBy(() -> boothService.deleteBooth(10L, deleteRequest("0000"), 7L))
+                .hasMessage("비밀번호가 일치하지 않습니다.");
+        assertThatThrownBy(() -> boothService.deleteBooth(10L, null, 7L))
+                .hasMessage("비밀번호가 일치하지 않습니다.");
+
+        boothService.deleteBooth(10L, deleteRequest("1234"), 7L);
+        assertThat(booth.getIsDeleted()).isTrue();
+    }
+
+    private Booth ownedBooth() {
+        Booth booth = booth(10L, null, null);
+        booth.setUserId(7L);
+        booth.setPassword("1234");
+        when(boothRepository.findById(10L)).thenReturn(Optional.of(booth));
+        return booth;
+    }
+
+    private BoothDeleteRequest deleteRequest(String password) {
+        BoothDeleteRequest request = new BoothDeleteRequest();
+        request.setPassword(password);
+        return request;
     }
 
     private BoothCreateRequest createRequest(Integer grade) {

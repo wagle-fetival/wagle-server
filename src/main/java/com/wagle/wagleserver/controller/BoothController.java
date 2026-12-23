@@ -68,7 +68,7 @@ public ResponseEntity<BoothResponse> updateBooth(@PathVariable Long boothId,
 
 @DeleteMapping("/{boothId}")
 public ResponseEntity<String> deleteBooth(@PathVariable Long boothId,
-                                        @RequestBody BoothDeleteRequest request,
+                                        @RequestBody(required = false) BoothDeleteRequest request,
                                         HttpSession session) {
     Long loginUserId = (Long) session.getAttribute("userId");
     if (loginUserId == null) {
