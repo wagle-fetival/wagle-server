@@ -63,7 +63,7 @@ public class UserController {
         return ResponseEntity.ok(profileImageService.delete(requireLogin(session)));
     }
 
-    // 로그인 없이 조회 가능. 이메일은 본인에게만 내려준다
+    // 로그인 없이 조회 가능. 이메일과 학번은 본인에게만 내려준다
     @GetMapping("/{userId}")
     public ResponseEntity<UserResponse> getUserInfo(@PathVariable Long userId, HttpSession session) {
         User user = userService.getUser(userId)

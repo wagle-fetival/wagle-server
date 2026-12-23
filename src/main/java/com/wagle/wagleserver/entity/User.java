@@ -28,6 +28,10 @@ public class User {
     @Column(nullable = false)
     private String name;
 
+    // DataGSM 학번. 로그인할 때마다 갱신하고, 교사 등 학번이 없는 계정은 null
+    @Column(name = "student_number")
+    private Integer studentNumber;
+
     @Column(name = "profile_image")
     private String profileImage;
 

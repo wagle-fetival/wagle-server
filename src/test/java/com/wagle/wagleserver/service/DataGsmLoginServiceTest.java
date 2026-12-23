@@ -23,6 +23,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -132,6 +133,41 @@ class DataGsmLoginServiceTest {
         assertError(this::login, ErrorCode.EMAIL_DOMAIN_NOT_ALLOWED);
     }
 
+    @Test
+    void 처음_로그인한_학생의_학번을_저장하고_교사는_null() {
+        respond(student("홍길동", 2101));
+        assertThat(login().getStudentNumber()).isEqualTo(2101);
+
+        UserInfo info = info(EMAIL);
+        Teacher teacher = new Teacher();
+        teacher.setName("김선생");
+        info.setTeacher(teacher);
+        respond(info);
+        assertThat(login().getStudentNumber()).isNull();
+    }
+
+    @Test
+    void 기존_회원은_로그인할_때_학번만_최신_값으로_갱신한다() {
+        User user = new User();
+        user.setEmail(EMAIL);
+        user.setName("기존이름");
+        user.setRole("ADMIN");
+        when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.of(user));
+
+        respond(student("새이름", 2101));
+        assertThat(login().getStudentNumber()).isEqualTo(2101);
+        login(); // 같은 학번이면 다시 저장하지 않는다
+        verify(userRepository, times(1)).save(user);
+
+        respond(student("새이름", 3101));
+        assertThat(login().getStudentNumber()).isEqualTo(3101);
+        assertThat(user.getName()).isEqualTo("기존이름");
+        assertThat(user.getRole()).isEqualTo("ADMIN");
+
+        respond(student("새이름")); // DataGSM이 학번을 주지 않으면 기존 값 유지
+        assertThat(login().getStudentNumber()).isEqualTo(3101);
+    }
+
     private User login() {
         return service.login(PENDING, "code", "state");
     }
@@ -147,8 +183,13 @@ class DataGsmLoginServiceTest {
     }
 
     private UserInfo student(String name) {
+        return student(name, null);
+    }
+
+    private UserInfo student(String name, Integer studentNumber) {
         Student student = new Student();
         student.setName(name);
+        student.setStudentNumber(studentNumber);
         UserInfo info = info(EMAIL);
         info.setStudent(student);
         return info;
