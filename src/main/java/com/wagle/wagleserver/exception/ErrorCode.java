@@ -38,6 +38,15 @@ public enum ErrorCode {
     // 욕설 검열 (채팅, 후기)
     PROFANITY_DETECTED(HttpStatus.BAD_REQUEST, "부적절한 언어가 감지되었습니다."),
 
+    // 체육대회 대진표
+    BRACKET_NOT_FOUND(HttpStatus.NOT_FOUND, "대진표를 찾을 수 없습니다."),
+    BRACKET_SPORT_INVALID(HttpStatus.BAD_REQUEST, "종목은 1~50자여야 합니다."),
+    BRACKET_ROOT_REQUIRED(HttpStatus.BAD_REQUEST, "대진표 내용(root)을 입력해주세요."),
+    BRACKET_CHILDREN_INVALID(HttpStatus.BAD_REQUEST, "아래 칸(children)은 없거나 정확히 2개여야 합니다."),
+    BRACKET_TEAM_MISMATCH(HttpStatus.BAD_REQUEST, "위 칸의 팀은 바로 아래 두 칸의 팀 중 하나여야 합니다."),
+    BRACKET_TEAM_NAME_TOO_LONG(HttpStatus.BAD_REQUEST, "대진표의 팀 이름은 50자 이하여야 합니다."),
+    BRACKET_TOO_DEEP(HttpStatus.BAD_REQUEST, "대진표는 최대 7단계(64팀)까지 등록할 수 있습니다."),
+
     // 공통
     UNAUTHORIZED(HttpStatus.UNAUTHORIZED, "로그인이 필요합니다."),
     FORBIDDEN(HttpStatus.FORBIDDEN, "본인 계정만 수정/삭제할 수 있습니다."),
@@ -46,6 +55,7 @@ public enum ErrorCode {
     MISSING_PARAMETER(HttpStatus.BAD_REQUEST, "필수 요청 값이 없습니다."),
     INVALID_REQUEST_BODY(HttpStatus.BAD_REQUEST, "요청 본문(JSON) 형식이 올바르지 않습니다."),
     NOT_FOUND(HttpStatus.NOT_FOUND, "요청한 주소를 찾을 수 없습니다."),
+    FESTIVAL_NOT_FOUND(HttpStatus.NOT_FOUND, "축제를 찾을 수 없습니다."),
     METHOD_NOT_ALLOWED(HttpStatus.METHOD_NOT_ALLOWED, "지원하지 않는 요청 방식입니다."),
     UNSUPPORTED_MEDIA_TYPE(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "지원하지 않는 Content-Type입니다."),
     INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "서버 오류가 발생했습니다. 잠시 후 다시 시도해주세요."),
