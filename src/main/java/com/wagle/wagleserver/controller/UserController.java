@@ -1,7 +1,5 @@
 package com.wagle.wagleserver.controller;
 
-import com.wagle.wagleserver.dto.LoginRequest;
-import com.wagle.wagleserver.dto.SignupRequest;
 import com.wagle.wagleserver.entity.User;
 import com.wagle.wagleserver.exception.ForbiddenException;
 import com.wagle.wagleserver.exception.UnauthorizedException;
@@ -36,19 +34,6 @@ public class UserController {
     public UserController(UserService userService, ProfileImageService profileImageService) {
         this.userService = userService;
         this.profileImageService = profileImageService;
-    }
-
-    @PostMapping("/signup")
-    public ResponseEntity<User> signup(@RequestBody SignupRequest request) {
-        User user = userService.signup(request);
-        return ResponseEntity.status(HttpStatus.CREATED).body(user);
-    }
-
-    @PostMapping("/login")
-    public ResponseEntity<User> login(@RequestBody LoginRequest request, HttpSession session) {
-        User user = userService.login(request);
-        session.setAttribute("userId", user.getUserId());
-        return ResponseEntity.ok(user);
     }
 
     // 새로고침 시 로그인 상태 확인용: 세션 쿠키(JSESSIONID)로 내 정보 조회

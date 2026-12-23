@@ -1,7 +1,5 @@
 package com.wagle.wagleserver.service;
 
-import com.wagle.wagleserver.dto.LoginRequest;
-import com.wagle.wagleserver.dto.SignupRequest;
 import com.wagle.wagleserver.dto.UserUpdateRequest;
 import com.wagle.wagleserver.entity.User;
 import com.wagle.wagleserver.exception.BusinessException;
@@ -10,9 +8,7 @@ import com.wagle.wagleserver.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
 import java.util.Optional;
 
@@ -26,26 +22,20 @@ import static org.mockito.Mockito.when;
 
 class UserServiceTest {
 
-    private static final String CURRENT = "Current1!";
-
-    private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
     private UserRepository userRepository;
-    private EmailVerificationService emailVerificationService;
     private UserService userService;
     private User user;
 
     @BeforeEach
     void setUp() {
         userRepository = mock(UserRepository.class);
-        emailVerificationService = mock(EmailVerificationService.class);
-        userService = new UserService(userRepository, emailVerificationService);
+        userService = new UserService(userRepository);
 
         user = new User();
         user.setUserId(1L);
         user.setEmail("a@gsm.hs.kr");
-        user.setPassword(encoder.encode(CURRENT));
+        user.setPassword("hash");
         when(userRepository.findById(1L)).thenReturn(Optional.of(user));
-        when(userRepository.findByEmail("a@gsm.hs.kr")).thenReturn(Optional.of(user));
         when(userRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
     }
 
@@ -57,35 +47,16 @@ class UserServiceTest {
         userService.updateUser(1L, request);
 
         assertThat(user.getName()).isEqualTo("새닉네임");
-        assertThat(encoder.matches(CURRENT, user.getPassword())).isTrue();
-    }
-
-    @Test
-    void 로그인_에러_문구() {
-        when(userRepository.findByEmail("none@gsm.hs.kr")).thenReturn(Optional.empty());
-        LoginRequest noUser = login("none@gsm.hs.kr", CURRENT);
-        LoginRequest wrongPw = login("a@gsm.hs.kr", "Wrong123!");
-
-        assertThatThrownBy(() -> userService.login(noUser)).hasMessage("일치하는 회원 정보가 없습니다.");
-        assertThatThrownBy(() -> userService.login(wrongPw)).hasMessage("비밀번호가 올바르지 않습니다.");
-    }
-
-    @Test
-    void 회원가입_이름은_앞뒤_공백_제거_후_저장() {
-        when(emailVerificationService.isVerified("new@gsm.hs.kr")).thenReturn(true);
-
-        User saved = userService.signup(signup("  홍길동 "));
-
-        assertThat(saved.getName()).isEqualTo("홍길동");
+        assertThat(user.getPassword()).isEqualTo("hash");
     }
 
     @ParameterizedTest
-    @NullAndEmptySource
-    @ValueSource(strings = {"   ", "홍", "가나다라마바", "Hong", "홍길1", "홍 길동", "홍길동!", "ㅎㄱㄷ"})
-    void 회원가입_이름이_한글_2에서_5자가_아니면_INVALID_NAME(String name) {
-        when(emailVerificationService.isVerified("new@gsm.hs.kr")).thenReturn(true);
+    @ValueSource(strings = {"홍", "가나다라마바", "Hong", "홍길1", "홍 길동", "홍길동!", "ㅎㄱㄷ"})
+    void 이름이_한글_2에서_5자가_아니면_INVALID_NAME(String name) {
+        UserUpdateRequest request = new UserUpdateRequest();
+        request.setNickname(name);
 
-        assertError(() -> userService.signup(signup(name)), ErrorCode.INVALID_NAME);
+        assertError(() -> userService.updateUser(1L, request), ErrorCode.INVALID_NAME);
     }
 
     @Test
@@ -121,26 +92,11 @@ class UserServiceTest {
         verify(userRepository).delete(user);
     }
 
-    private SignupRequest signup(String name) {
-        SignupRequest request = new SignupRequest();
-        request.setEmail("new@gsm.hs.kr");
-        request.setPassword("Signup12!");
-        request.setNickname(name);
-        return request;
-    }
-
     private void assertError(Runnable action, ErrorCode expected) {
         assertThatThrownBy(action::run)
                 .isInstanceOf(BusinessException.class)
                 .extracting(e -> ((BusinessException) e).getErrorCode())
                 .isEqualTo(expected);
         verify(userRepository, never()).save(any());
-    }
-
-    private LoginRequest login(String email, String password) {
-        LoginRequest request = new LoginRequest();
-        request.setEmail(email);
-        request.setPassword(password);
-        return request;
     }
 }
