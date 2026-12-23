@@ -36,6 +36,8 @@ public enum ErrorCode {
 
     // 공연
     INVALID_GENRE_LENGTH(HttpStatus.BAD_REQUEST, "장르는 50자 이하여야 합니다."),
+    INVALID_PERFORMANCE_TIME(HttpStatus.BAD_REQUEST, "종료 시간은 시작 시간보다 빠를 수 없습니다."),
+    LOCATION_NOT_FOUND(HttpStatus.BAD_REQUEST, "위치 정보를 찾을 수 없습니다."),
 
     // 명예의 전당
     HALL_OF_FAME_NOT_FOUND(HttpStatus.NOT_FOUND, "명예의 전당 기록을 찾을 수 없습니다."),
