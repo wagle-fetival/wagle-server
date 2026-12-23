@@ -29,6 +29,14 @@ public enum ErrorCode {
     // 공연
     INVALID_GENRE_LENGTH(HttpStatus.BAD_REQUEST, "장르는 50자 이하여야 합니다."),
 
+    // 명예의 전당
+    HALL_OF_FAME_NOT_FOUND(HttpStatus.NOT_FOUND, "명예의 전당 기록을 찾을 수 없습니다."),
+    HALL_OF_FAME_YEAR_INVALID(HttpStatus.BAD_REQUEST, "연도는 2000~2100 사이여야 합니다."),
+    HALL_OF_FAME_RANK_INVALID(HttpStatus.BAD_REQUEST, "순위는 1 이상이어야 합니다."),
+    HALL_OF_FAME_TEXT_INVALID(HttpStatus.BAD_REQUEST, "수상명, 팀 이름, 제목은 1~100자여야 합니다."),
+    HALL_OF_FAME_DESCRIPTION_INVALID(HttpStatus.BAD_REQUEST, "설명은 1~2000자여야 합니다."),
+    HALL_OF_FAME_IMAGE_URL_TOO_LONG(HttpStatus.BAD_REQUEST, "이미지 주소는 500자 이하여야 합니다."),
+
     // 관리자 / 채팅
     ADMIN_ONLY(HttpStatus.FORBIDDEN, "관리자만 사용할 수 있습니다."),
     CHAT_LOCKED(HttpStatus.FORBIDDEN, "현재 채팅이 잠겨 있습니다."),
@@ -46,6 +54,7 @@ public enum ErrorCode {
     MISSING_PARAMETER(HttpStatus.BAD_REQUEST, "필수 요청 값이 없습니다."),
     INVALID_REQUEST_BODY(HttpStatus.BAD_REQUEST, "요청 본문(JSON) 형식이 올바르지 않습니다."),
     NOT_FOUND(HttpStatus.NOT_FOUND, "요청한 주소를 찾을 수 없습니다."),
+    FESTIVAL_NOT_FOUND(HttpStatus.NOT_FOUND, "축제를 찾을 수 없습니다."),
     METHOD_NOT_ALLOWED(HttpStatus.METHOD_NOT_ALLOWED, "지원하지 않는 요청 방식입니다."),
     UNSUPPORTED_MEDIA_TYPE(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "지원하지 않는 Content-Type입니다."),
     INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "서버 오류가 발생했습니다. 잠시 후 다시 시도해주세요."),
