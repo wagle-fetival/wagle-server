@@ -61,13 +61,30 @@ public class DataGsmLoginService {
         if (email == null || !email.endsWith("@gsm.hs.kr")) {
             throw new BusinessException(ErrorCode.EMAIL_DOMAIN_NOT_ALLOWED);
         }
-        return userRepository.findByEmail(email).orElseGet(() -> register(email, info));
+        return userRepository.findByEmail(email)
+                .map(user -> updateStudentNumber(user, info))
+                .orElseGet(() -> register(email, info));
+    }
+
+    // 학년이 바뀌면 학번도 바뀌므로 로그인할 때마다 맞춘다. 이름과 권한은 건드리지 않는다
+    private User updateStudentNumber(User user, UserInfo info) {
+        Integer studentNumber = studentNumberOf(info);
+        if (studentNumber == null || studentNumber.equals(user.getStudentNumber())) {
+            return user;
+        }
+        user.setStudentNumber(studentNumber);
+        return userRepository.save(user);
+    }
+
+    private Integer studentNumberOf(UserInfo info) {
+        return info.getStudent() == null ? null : info.getStudent().getStudentNumber();
     }
 
     private User register(String email, UserInfo info) {
         User user = new User();
         user.setEmail(email);
         user.setName(nameOf(info));
+        user.setStudentNumber(studentNumberOf(info));
         // password 컬럼이 NOT NULL이라 아무도 모르는 임의 값을 저장 (비밀번호 로그인 불가)
         user.setPassword(passwordEncoder.encode(UUID.randomUUID().toString()));
         user.setRole("USER");
