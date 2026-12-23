@@ -3,7 +3,6 @@ package com.wagle.wagleserver.service;
 import com.wagle.wagleserver.dto.LoginRequest;
 import com.wagle.wagleserver.dto.SignupRequest;
 import com.wagle.wagleserver.dto.UserUpdateRequest;
-import com.wagle.wagleserver.dto.UserDeleteRequest;
 import com.wagle.wagleserver.entity.User;
 import com.wagle.wagleserver.exception.BusinessException;
 import com.wagle.wagleserver.exception.ErrorCode;
@@ -119,13 +118,9 @@ public class UserService {
     }
 
     @Transactional
-    public void deleteUser(Long id, UserDeleteRequest request) {
+    public void deleteUser(Long id) {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 유저입니다."));
-
-        if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
-            throw new BusinessException(ErrorCode.PASSWORD_MISMATCH);
-        }
 
         userRepository.delete(user);
     }

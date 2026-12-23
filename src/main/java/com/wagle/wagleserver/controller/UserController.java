@@ -23,7 +23,6 @@ import org.springframework.web.bind.annotation.RestController;
 import com.wagle.wagleserver.dto.UserResponse;
 import com.wagle.wagleserver.dto.UserUpdateRequest;
 import org.springframework.web.bind.annotation.PatchMapping;
-import com.wagle.wagleserver.dto.UserDeleteRequest;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -95,11 +94,11 @@ public class UserController {
         return ResponseEntity.ok(user);
     }
 
+    // 회원 탈퇴 (본인만). DataGSM 로그인만 쓰므로 비밀번호는 확인하지 않는다
     @DeleteMapping("/{userId}")
-    public ResponseEntity<String> deleteUser(@PathVariable Long userId,
-            @RequestBody UserDeleteRequest request, HttpSession session) {
+    public ResponseEntity<String> deleteUser(@PathVariable Long userId, HttpSession session) {
         requireSelf(userId, session);
-        userService.deleteUser(userId, request);
+        userService.deleteUser(userId);
         session.invalidate();
         return ResponseEntity.ok("탈퇴가 완료되었습니다.");
     }

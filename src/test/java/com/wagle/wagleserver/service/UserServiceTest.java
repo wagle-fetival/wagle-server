@@ -138,6 +138,13 @@ class UserServiceTest {
         assertThat(encoder.matches("NewPass1!", user.getPassword())).isTrue();
     }
 
+    @Test
+    void 비밀번호_확인_없이_탈퇴() {
+        userService.deleteUser(1L);
+
+        verify(userRepository).delete(user);
+    }
+
     private SignupRequest signup(String name) {
         SignupRequest request = new SignupRequest();
         request.setEmail("new@gsm.hs.kr");
