@@ -10,7 +10,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
-import org.springframework.mail.MailException;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
@@ -26,7 +25,7 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 /**
  * 전역 예외 처리. 모든 에러 응답은 { "code": "...", "message": "..." } 형태.
  * - 의도한 예외(BusinessException 등)만 메시지를 그대로 내려줌
- * - DB/메일/기타 예상 못한 예외는 내부 내용(SQL 등)을 숨기고 일반 문구만 응답, 상세는 서버 로그에만 남김
+ * - DB/기타 예상 못한 예외는 내부 내용(SQL 등)을 숨기고 일반 문구만 응답, 상세는 서버 로그에만 남김
  * - 405, 잘못된 JSON 등 Spring MVC 표준 예외는 ResponseEntityExceptionHandler가 상태코드를 정하고,
  *   응답 본문만 handleExceptionInternal에서 { code, message } 형식으로 바꾼다
  */
@@ -64,7 +63,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return internalError(e);
     }
 
-    @ExceptionHandler({DataAccessException.class, PersistenceException.class, MailException.class})
+    @ExceptionHandler({DataAccessException.class, PersistenceException.class})
     public ResponseEntity<ErrorResponse> handleInfrastructure(Exception e) {
         return internalError(e);
     }

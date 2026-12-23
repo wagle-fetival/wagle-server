@@ -25,7 +25,6 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
     implementation 'org.springframework.boot:spring-boot-starter-validation'
     implementation 'org.springframework.security:spring-security-crypto'
-    implementation 'org.springframework.boot:spring-boot-starter-mail'
     implementation 'io.github.themoment-team:datagsm-oauth-sdk-java:2.1.0'
 
     compileOnly 'org.projectlombok:lombok'

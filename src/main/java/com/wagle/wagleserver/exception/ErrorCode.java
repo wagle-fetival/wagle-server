@@ -5,11 +5,6 @@ import org.springframework.http.HttpStatus;
 /** 프론트에서 구분할 수 있는 에러 코드. 응답: { "code": "...", "message": "..." } */
 public enum ErrorCode {
 
-    // 로그인
-    EMAIL_NOT_FOUND(HttpStatus.BAD_REQUEST, "일치하는 회원 정보가 없습니다."),
-    PASSWORD_MISMATCH(HttpStatus.BAD_REQUEST, "비밀번호가 올바르지 않습니다."),
-    SAME_AS_CURRENT_PASSWORD(HttpStatus.BAD_REQUEST, "새 비밀번호는 현재 비밀번호와 달라야 합니다."), // 회원정보 수정
-
     // DataGSM OAuth 로그인
     OAUTH_NOT_CONFIGURED(HttpStatus.SERVICE_UNAVAILABLE, "DataGSM 로그인이 아직 설정되지 않았습니다."),
     OAUTH_REDIRECT_URI_NOT_ALLOWED(HttpStatus.BAD_REQUEST, "허용되지 않은 리다이렉트 주소입니다."),
@@ -18,15 +13,8 @@ public enum ErrorCode {
     OAUTH_PROFILE_NOT_FOUND(HttpStatus.FORBIDDEN, "DataGSM에 등록된 학생·교사 정보가 없습니다."),
     OAUTH_SERVER_ERROR(HttpStatus.BAD_GATEWAY, "DataGSM 서버와 통신하지 못했습니다. 잠시 후 다시 시도해주세요."),
 
-    // 인증번호 / 회원가입
+    // 회원 정보
     EMAIL_DOMAIN_NOT_ALLOWED(HttpStatus.BAD_REQUEST, "gsm.hs.kr 이메일만 가입 가능합니다."),
-    EMAIL_DUPLICATED(HttpStatus.CONFLICT, "이미 사용 중인 이메일입니다."),
-    MAIL_SEND_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "인증 메일 발송에 실패했습니다. 잠시 후 다시 시도해주세요."),
-    VERIFICATION_NOT_FOUND(HttpStatus.BAD_REQUEST, "인증 요청 내역이 없습니다."),
-    VERIFICATION_CODE_EXPIRED(HttpStatus.BAD_REQUEST, "인증번호가 만료되었습니다."),
-    VERIFICATION_CODE_MISMATCH(HttpStatus.BAD_REQUEST, "인증번호가 일치하지 않습니다."),
-    EMAIL_NOT_VERIFIED(HttpStatus.BAD_REQUEST, "이메일 인증이 필요합니다."),
-    INVALID_PASSWORD_FORMAT(HttpStatus.BAD_REQUEST, "비밀번호는 영어, 숫자, 특수문자를 포함한 8자 이상이어야 합니다."),
     INVALID_NAME(HttpStatus.BAD_REQUEST, "이름은 한글 2~5자여야 합니다."),
 
     // 프로필 사진

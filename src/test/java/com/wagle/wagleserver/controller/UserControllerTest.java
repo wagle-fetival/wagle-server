@@ -13,19 +13,25 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import java.util.Optional;
 
 import static org.hamcrest.Matchers.nullValue;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 class UserControllerTest {
 
+    private UserService userService;
     private MockMvc mockMvc;
 
     @BeforeEach
     void setUp() {
-        UserService userService = mock(UserService.class);
+        userService = mock(UserService.class);
         User user = new User();
         user.setUserId(7L);
         user.setEmail("s00000@gsm.hs.kr");
@@ -70,6 +76,24 @@ class UserControllerTest {
         mockMvc.perform(get("/api/users/99"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("존재하지 않는 사용자입니다."));
+    }
+
+    @Test
+    void 본인은_본문_없이_탈퇴하고_로그아웃된다() throws Exception {
+        MockHttpSession session = session(7L);
+
+        mockMvc.perform(delete("/api/users/7").session(session)).andExpect(status().isOk());
+
+        verify(userService).deleteUser(7L);
+        assertThat(session.isInvalid()).isTrue();
+    }
+
+    @Test
+    void 탈퇴는_비로그인_401_다른_사람_계정_403() throws Exception {
+        mockMvc.perform(delete("/api/users/7")).andExpect(status().isUnauthorized());
+        mockMvc.perform(delete("/api/users/7").session(session(8L))).andExpect(status().isForbidden());
+
+        verify(userService, never()).deleteUser(any());
     }
 
     private MockHttpSession session(Long userId) {

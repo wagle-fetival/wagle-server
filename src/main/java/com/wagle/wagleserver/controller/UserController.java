@@ -1,7 +1,5 @@
 package com.wagle.wagleserver.controller;
 
-import com.wagle.wagleserver.dto.LoginRequest;
-import com.wagle.wagleserver.dto.SignupRequest;
 import com.wagle.wagleserver.entity.User;
 import com.wagle.wagleserver.exception.ForbiddenException;
 import com.wagle.wagleserver.exception.UnauthorizedException;
@@ -23,7 +21,6 @@ import org.springframework.web.bind.annotation.RestController;
 import com.wagle.wagleserver.dto.UserResponse;
 import com.wagle.wagleserver.dto.UserUpdateRequest;
 import org.springframework.web.bind.annotation.PatchMapping;
-import com.wagle.wagleserver.dto.UserDeleteRequest;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -37,19 +34,6 @@ public class UserController {
     public UserController(UserService userService, ProfileImageService profileImageService) {
         this.userService = userService;
         this.profileImageService = profileImageService;
-    }
-
-    @PostMapping("/signup")
-    public ResponseEntity<User> signup(@RequestBody SignupRequest request) {
-        User user = userService.signup(request);
-        return ResponseEntity.status(HttpStatus.CREATED).body(user);
-    }
-
-    @PostMapping("/login")
-    public ResponseEntity<User> login(@RequestBody LoginRequest request, HttpSession session) {
-        User user = userService.login(request);
-        session.setAttribute("userId", user.getUserId());
-        return ResponseEntity.ok(user);
     }
 
     // 새로고침 시 로그인 상태 확인용: 세션 쿠키(JSESSIONID)로 내 정보 조회
@@ -95,11 +79,11 @@ public class UserController {
         return ResponseEntity.ok(user);
     }
 
+    // 회원 탈퇴 (본인만). DataGSM 로그인만 쓰므로 비밀번호는 확인하지 않는다
     @DeleteMapping("/{userId}")
-    public ResponseEntity<String> deleteUser(@PathVariable Long userId,
-            @RequestBody UserDeleteRequest request, HttpSession session) {
+    public ResponseEntity<String> deleteUser(@PathVariable Long userId, HttpSession session) {
         requireSelf(userId, session);
-        userService.deleteUser(userId, request);
+        userService.deleteUser(userId);
         session.invalidate();
         return ResponseEntity.ok("탈퇴가 완료되었습니다.");
     }
