@@ -2,10 +2,9 @@ package com.wagle.wagleserver.controller;
 
 import com.wagle.wagleserver.dto.FestivalCreateRequest;
 import com.wagle.wagleserver.dto.FestivalUpdateRequest;
-import com.wagle.wagleserver.dto.FestivalDeleteRequest;
 import com.wagle.wagleserver.dto.TimelineItemResponse;
 import com.wagle.wagleserver.entity.Festival;
-import com.wagle.wagleserver.exception.UnauthorizedException;
+import com.wagle.wagleserver.service.AdminGuard;
 import com.wagle.wagleserver.service.FestivalService;
 import com.wagle.wagleserver.service.TimelineService;
 import jakarta.servlet.http.HttpSession;
@@ -21,20 +20,20 @@ public class FestivalController {
 
     private final FestivalService festivalService;
     private final TimelineService timelineService;
+    private final AdminGuard adminGuard;
 
-    public FestivalController(FestivalService festivalService, TimelineService timelineService) {
+    public FestivalController(FestivalService festivalService, TimelineService timelineService, AdminGuard adminGuard) {
         this.festivalService = festivalService;
         this.timelineService = timelineService;
+        this.adminGuard = adminGuard;
     }
 
+    /** 축제 등록 (관리자) */
     @PostMapping
     public ResponseEntity<Festival> createFestival(@RequestBody FestivalCreateRequest request,
                                                      HttpSession session) {
-        Long loginUserId = (Long) session.getAttribute("userId");
-        if (loginUserId == null) {
-            throw new UnauthorizedException();
-        }
-        Festival festival = festivalService.createFestival(request, loginUserId);
+        Long adminId = adminGuard.requireAdmin(session);
+        Festival festival = festivalService.createFestival(request, adminId);
         return ResponseEntity.status(HttpStatus.CREATED).body(festival);
     }
 
@@ -56,27 +55,22 @@ public class FestivalController {
         return ResponseEntity.ok(timelineService.getTimeline(festivalId));
     }
 
+    /** 축제 수정 (관리자). 만든 사람이 아니어도 되고 비밀번호는 확인하지 않는다 */
     @PatchMapping("/{festivalId}")
     public ResponseEntity<Festival> updateFestival(@PathVariable Long festivalId,
                                                      @RequestBody FestivalUpdateRequest request,
                                                      HttpSession session) {
-        Long loginUserId = (Long) session.getAttribute("userId");
-        if (loginUserId == null) {
-            throw new UnauthorizedException();
-        }
-        Festival festival = festivalService.updateFestival(festivalId, request, loginUserId);
+        adminGuard.requireAdmin(session);
+        Festival festival = festivalService.updateFestival(festivalId, request);
         return ResponseEntity.ok(festival);
     }
 
+    /** 축제 삭제 (관리자). 만든 사람이 아니어도 되고 비밀번호는 확인하지 않는다 */
     @DeleteMapping("/{festivalId}")
     public ResponseEntity<String> deleteFestival(@PathVariable Long festivalId,
-                                                   @RequestBody FestivalDeleteRequest request,
                                                    HttpSession session) {
-        Long loginUserId = (Long) session.getAttribute("userId");
-        if (loginUserId == null) {
-            throw new UnauthorizedException();
-        }
-        festivalService.deleteFestival(festivalId, request, loginUserId);
+        adminGuard.requireAdmin(session);
+        festivalService.deleteFestival(festivalId);
         return ResponseEntity.ok("축제가 삭제되었습니다.");
     }
 

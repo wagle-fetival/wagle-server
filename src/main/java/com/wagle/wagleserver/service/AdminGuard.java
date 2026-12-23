@@ -25,9 +25,18 @@ public class AdminGuard {
             throw new UnauthorizedException();
         }
         User user = userRepository.findById(userId).orElseThrow(UnauthorizedException::new);
-        if (!"ADMIN".equals(user.getRole())) {
+        if (!isAdmin(user)) {
             throw new BusinessException(ErrorCode.ADMIN_ONLY);
         }
         return userId;
+    }
+
+    /** 예외 없이 관리자인지만 확인. 관리자와 일반 사용자가 함께 쓰는 API에서 사용 */
+    public boolean isAdmin(Long userId) {
+        return userId != null && userRepository.findById(userId).map(this::isAdmin).orElse(false);
+    }
+
+    private boolean isAdmin(User user) {
+        return "ADMIN".equals(user.getRole());
     }
 }

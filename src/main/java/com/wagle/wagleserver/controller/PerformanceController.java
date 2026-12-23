@@ -62,7 +62,7 @@ public class PerformanceController {
 
     @DeleteMapping("/{performanceId}")
     public ResponseEntity<String> deletePerformance(@PathVariable Long performanceId,
-                                                    @RequestBody PerformanceDeleteRequest request,
+                                                    @RequestBody(required = false) PerformanceDeleteRequest request,
                                                     HttpSession session) {
         Long loginUserId = (Long) session.getAttribute("userId");
         if (loginUserId == null) {
