@@ -46,6 +46,7 @@ public enum ErrorCode {
     MISSING_PARAMETER(HttpStatus.BAD_REQUEST, "필수 요청 값이 없습니다."),
     INVALID_REQUEST_BODY(HttpStatus.BAD_REQUEST, "요청 본문(JSON) 형식이 올바르지 않습니다."),
     NOT_FOUND(HttpStatus.NOT_FOUND, "요청한 주소를 찾을 수 없습니다."),
+    FESTIVAL_NOT_FOUND(HttpStatus.NOT_FOUND, "축제를 찾을 수 없습니다."),
     METHOD_NOT_ALLOWED(HttpStatus.METHOD_NOT_ALLOWED, "지원하지 않는 요청 방식입니다."),
     UNSUPPORTED_MEDIA_TYPE(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "지원하지 않는 Content-Type입니다."),
     INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "서버 오류가 발생했습니다. 잠시 후 다시 시도해주세요."),
@@ -57,6 +58,13 @@ public enum ErrorCode {
     LOCATION_NAME_INVALID(HttpStatus.BAD_REQUEST, "위치 이름은 1~50자여야 합니다."),
     LOCATION_NAME_DUPLICATED(HttpStatus.CONFLICT, "이미 있는 위치 이름입니다."),
     LOCATION_IN_USE(HttpStatus.CONFLICT, "이 위치를 사용하는 부스나 공연이 있어 삭제할 수 없습니다."),
+
+    // 축제 참가 팀
+    TEAM_NOT_FOUND(HttpStatus.NOT_FOUND, "참가 팀을 찾을 수 없습니다."),
+    TEAM_NAME_INVALID(HttpStatus.BAD_REQUEST, "팀 이름은 1~100자여야 합니다."),
+    TEAM_DESCRIPTION_INVALID(HttpStatus.BAD_REQUEST, "팀 소개는 1~2000자여야 합니다."),
+    TEAM_MEMBERS_TOO_LONG(HttpStatus.BAD_REQUEST, "팀원은 500자 이하여야 합니다."),
+    TEAM_IMAGE_URL_TOO_LONG(HttpStatus.BAD_REQUEST, "이미지 주소는 500자 이하여야 합니다."),
 
     // 부스 학년
     INVALID_GRADE(HttpStatus.BAD_REQUEST, "학년은 1~3 중 하나여야 합니다.");
