@@ -84,6 +84,13 @@ public enum ErrorCode {
     LOCATION_NAME_DUPLICATED(HttpStatus.CONFLICT, "이미 있는 위치 이름입니다."),
     LOCATION_IN_USE(HttpStatus.CONFLICT, "이 위치를 사용하는 부스나 공연이 있어 삭제할 수 없습니다."),
 
+    // 축제 참가 팀
+    TEAM_NOT_FOUND(HttpStatus.NOT_FOUND, "참가 팀을 찾을 수 없습니다."),
+    TEAM_NAME_INVALID(HttpStatus.BAD_REQUEST, "팀 이름은 1~100자여야 합니다."),
+    TEAM_DESCRIPTION_INVALID(HttpStatus.BAD_REQUEST, "팀 소개는 1~2000자여야 합니다."),
+    TEAM_MEMBERS_TOO_LONG(HttpStatus.BAD_REQUEST, "팀원은 500자 이하여야 합니다."),
+    TEAM_IMAGE_URL_TOO_LONG(HttpStatus.BAD_REQUEST, "이미지 주소는 500자 이하여야 합니다."),
+
     // 부스 학년
     INVALID_GRADE(HttpStatus.BAD_REQUEST, "학년은 1~3 중 하나여야 합니다.");
 
