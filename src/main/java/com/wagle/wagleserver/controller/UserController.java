@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import com.wagle.wagleserver.dto.UserResponse;
 import com.wagle.wagleserver.dto.UserUpdateRequest;
 import org.springframework.web.bind.annotation.PatchMapping;
 import com.wagle.wagleserver.dto.UserDeleteRequest;
@@ -78,11 +79,12 @@ public class UserController {
         return ResponseEntity.ok(profileImageService.delete(requireLogin(session)));
     }
 
+    // 로그인 없이 조회 가능. 이메일은 본인에게만 내려준다
     @GetMapping("/{userId}")
-    public ResponseEntity<User> getUserInfo(@PathVariable Long userId) {
+    public ResponseEntity<UserResponse> getUserInfo(@PathVariable Long userId, HttpSession session) {
         User user = userService.getUser(userId)
                 .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 사용자입니다."));
-        return ResponseEntity.ok(user);
+        return ResponseEntity.ok(UserResponse.of(user, userId.equals(session.getAttribute("userId"))));
     }
 
     @PatchMapping("/{userId}")
