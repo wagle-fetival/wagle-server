@@ -11,3 +11,10 @@ app:
   upload:
     # 업로드 파일 저장 폴더. 배포 서버는 UPLOAD_DIR=/app/uploads + docker 볼륨으로 유지
     dir: ${UPLOAD_DIR:./uploads}
+
+  # DataGSM OAuth 로그인. client-id/secret이 비어 있으면 앱은 실행되고 DataGSM 로그인만 503
+  datagsm:
+    client-id: ${DATAGSM_CLIENT_ID:}
+    client-secret: ${DATAGSM_CLIENT_SECRET:}
+    # DataGSM에 등록한 리다이렉트 URL과 정확히 같아야 함 (콤마 구분, 첫 번째가 기본값)
+    redirect-uris: ${DATAGSM_REDIRECT_URIS:https://wagle.https.gsmsv.site/oauth/callback,http://localhost:5173/oauth/callback}
