@@ -10,6 +10,14 @@ public enum ErrorCode {
     PASSWORD_MISMATCH(HttpStatus.BAD_REQUEST, "비밀번호가 올바르지 않습니다."),
     SAME_AS_CURRENT_PASSWORD(HttpStatus.BAD_REQUEST, "새 비밀번호는 현재 비밀번호와 달라야 합니다."), // 회원정보 수정
 
+    // DataGSM OAuth 로그인
+    OAUTH_NOT_CONFIGURED(HttpStatus.SERVICE_UNAVAILABLE, "DataGSM 로그인이 아직 설정되지 않았습니다."),
+    OAUTH_REDIRECT_URI_NOT_ALLOWED(HttpStatus.BAD_REQUEST, "허용되지 않은 리다이렉트 주소입니다."),
+    OAUTH_STATE_INVALID(HttpStatus.BAD_REQUEST, "로그인 요청이 만료되었거나 올바르지 않습니다. 다시 로그인해주세요."),
+    OAUTH_CODE_INVALID(HttpStatus.BAD_REQUEST, "인증 코드가 만료되었거나 올바르지 않습니다. 다시 로그인해주세요."),
+    OAUTH_PROFILE_NOT_FOUND(HttpStatus.FORBIDDEN, "DataGSM에 등록된 학생·교사 정보가 없습니다."),
+    OAUTH_SERVER_ERROR(HttpStatus.BAD_GATEWAY, "DataGSM 서버와 통신하지 못했습니다. 잠시 후 다시 시도해주세요."),
+
     // 인증번호 / 회원가입
     EMAIL_DOMAIN_NOT_ALLOWED(HttpStatus.BAD_REQUEST, "gsm.hs.kr 이메일만 가입 가능합니다."),
     EMAIL_DUPLICATED(HttpStatus.CONFLICT, "이미 사용 중인 이메일입니다."),
