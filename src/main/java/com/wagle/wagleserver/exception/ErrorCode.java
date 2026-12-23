@@ -8,7 +8,6 @@ public enum ErrorCode {
     // 로그인
     EMAIL_NOT_FOUND(HttpStatus.BAD_REQUEST, "일치하는 회원 정보가 없습니다."),
     PASSWORD_MISMATCH(HttpStatus.BAD_REQUEST, "비밀번호가 올바르지 않습니다."),
-    SAME_AS_CURRENT_PASSWORD(HttpStatus.BAD_REQUEST, "새 비밀번호는 현재 비밀번호와 달라야 합니다."), // 회원정보 수정
 
     // DataGSM OAuth 로그인
     OAUTH_NOT_CONFIGURED(HttpStatus.SERVICE_UNAVAILABLE, "DataGSM 로그인이 아직 설정되지 않았습니다."),

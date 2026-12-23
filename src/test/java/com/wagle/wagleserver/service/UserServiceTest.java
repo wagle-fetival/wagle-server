@@ -50,32 +50,7 @@ class UserServiceTest {
     }
 
     @Test
-    void 새_비밀번호가_기존과_같으면_SAME_AS_CURRENT_PASSWORD() {
-        assertError(update(CURRENT, CURRENT), ErrorCode.SAME_AS_CURRENT_PASSWORD);
-    }
-
-    @Test
-    void 새_비밀번호_형식이_틀리면_INVALID_PASSWORD_FORMAT() {
-        assertError(update(CURRENT, "short1!"), ErrorCode.INVALID_PASSWORD_FORMAT);       // 8자 미만
-        assertError(update(CURRENT, "nospecial123"), ErrorCode.INVALID_PASSWORD_FORMAT);  // 특수문자 없음
-        assertError(update(CURRENT, "NoDigits!!"), ErrorCode.INVALID_PASSWORD_FORMAT);    // 숫자 없음
-    }
-
-    @Test
-    void 현재_비밀번호가_틀리면_PASSWORD_MISMATCH_가_먼저() {
-        assertError(update("Wrong123!", CURRENT), ErrorCode.PASSWORD_MISMATCH);
-        assertError(update(null, "NewPass1!"), ErrorCode.PASSWORD_MISMATCH);
-    }
-
-    @Test
-    void 올바른_새_비밀번호면_변경() {
-        userService.updateUser(1L, request(CURRENT, "NewPass1!"));
-
-        assertThat(encoder.matches("NewPass1!", user.getPassword())).isTrue();
-    }
-
-    @Test
-    void 새_비밀번호_없이_닉네임만_수정하면_검증하지_않음() {
+    void 이름만_수정하면_비밀번호는_그대로() {
         UserUpdateRequest request = new UserUpdateRequest();
         request.setNickname("새닉네임");
 
@@ -129,13 +104,14 @@ class UserServiceTest {
     @Test
     void 규칙_도입_전_이름을_그대로_보내면_검증하지_않고_다른_항목_수정_가능() {
         user.setName("qa유저");
-        UserUpdateRequest request = request(CURRENT, "NewPass1!");
+        UserUpdateRequest request = new UserUpdateRequest();
         request.setNickname("qa유저");
+        request.setProfileImage("/uploads/profile/a.png");
 
         userService.updateUser(1L, request);
 
         assertThat(user.getName()).isEqualTo("qa유저");
-        assertThat(encoder.matches("NewPass1!", user.getPassword())).isTrue();
+        assertThat(user.getProfileImage()).isEqualTo("/uploads/profile/a.png");
     }
 
     @Test
@@ -153,23 +129,12 @@ class UserServiceTest {
         return request;
     }
 
-    private Runnable update(String current, String next) {
-        return () -> userService.updateUser(1L, request(current, next));
-    }
-
     private void assertError(Runnable action, ErrorCode expected) {
         assertThatThrownBy(action::run)
                 .isInstanceOf(BusinessException.class)
                 .extracting(e -> ((BusinessException) e).getErrorCode())
                 .isEqualTo(expected);
         verify(userRepository, never()).save(any());
-    }
-
-    private UserUpdateRequest request(String current, String next) {
-        UserUpdateRequest request = new UserUpdateRequest();
-        request.setCurrentPassword(current);
-        request.setNewPassword(next);
-        return request;
     }
 
     private LoginRequest login(String email, String password) {
