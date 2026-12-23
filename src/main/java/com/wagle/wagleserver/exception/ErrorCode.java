@@ -54,6 +54,15 @@ public enum ErrorCode {
     // 욕설 검열 (채팅, 후기)
     PROFANITY_DETECTED(HttpStatus.BAD_REQUEST, "부적절한 언어가 감지되었습니다."),
 
+    // 체육대회 대진표
+    BRACKET_NOT_FOUND(HttpStatus.NOT_FOUND, "대진표를 찾을 수 없습니다."),
+    BRACKET_SPORT_INVALID(HttpStatus.BAD_REQUEST, "종목은 1~50자여야 합니다."),
+    BRACKET_ROOT_REQUIRED(HttpStatus.BAD_REQUEST, "대진표 내용(root)을 입력해주세요."),
+    BRACKET_CHILDREN_INVALID(HttpStatus.BAD_REQUEST, "아래 칸(children)은 없거나 정확히 2개여야 합니다."),
+    BRACKET_TEAM_MISMATCH(HttpStatus.BAD_REQUEST, "위 칸의 팀은 바로 아래 두 칸의 팀 중 하나여야 합니다."),
+    BRACKET_TEAM_NAME_TOO_LONG(HttpStatus.BAD_REQUEST, "대진표의 팀 이름은 50자 이하여야 합니다."),
+    BRACKET_TOO_DEEP(HttpStatus.BAD_REQUEST, "대진표는 최대 7단계(64팀)까지 등록할 수 있습니다."),
+
     // 공통
     UNAUTHORIZED(HttpStatus.UNAUTHORIZED, "로그인이 필요합니다."),
     FORBIDDEN(HttpStatus.FORBIDDEN, "본인 계정만 수정/삭제할 수 있습니다."),
