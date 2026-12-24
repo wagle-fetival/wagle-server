@@ -37,9 +37,11 @@ public class FestivalController {
         return ResponseEntity.status(HttpStatus.CREATED).body(festival);
     }
 
+    /** 축제 목록. name(부분 일치)과 year로 거를 수 있고, 둘 다 없으면 전체 (로그인 불필요) */
     @GetMapping
-    public ResponseEntity<List<Festival>> getAllFestivals() {
-        return ResponseEntity.ok(festivalService.getAllFestivals());
+    public ResponseEntity<List<Festival>> getFestivals(@RequestParam(required = false) String name,
+                                                        @RequestParam(required = false) Integer year) {
+        return ResponseEntity.ok(festivalService.getFestivals(name, year));
     }
 
     @GetMapping("/{festivalId}")
