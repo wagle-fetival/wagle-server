@@ -32,8 +32,17 @@ public class FestivalService {
         return festivalRepository.save(festival);
     }
 
-    public List<Festival> getAllFestivals() {
-        return festivalRepository.findAll();
+    /** 축제 조회 (등록 순). name은 부분 일치, year는 정확히 일치. 없는 조건은 무시한다 */
+    public List<Festival> getFestivals(String name, Integer year) {
+        String namePattern = null;
+        if (name != null && !name.isBlank()) {
+            String escaped = name.trim().toLowerCase()
+                    .replace("!", "!!")
+                    .replace("%", "!%")
+                    .replace("_", "!_");
+            namePattern = "%" + escaped + "%";
+        }
+        return festivalRepository.search(namePattern, year);
     }
 
     public Optional<Festival> getFestival(Long festivalId) {
