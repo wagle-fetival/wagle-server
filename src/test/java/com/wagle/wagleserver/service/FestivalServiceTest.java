@@ -28,6 +28,29 @@ class FestivalServiceTest {
     }
 
     @Test
+    void 이름은_앞뒤_공백을_빼고_소문자_부분_일치_패턴으로_검색() {
+        festivalService.getFestivals(" DevFest ", 2026);
+
+        verify(festivalRepository).search("%devfest%", 2026);
+    }
+
+    @Test
+    void 이름의_LIKE_특수문자는_이스케이프() {
+        festivalService.getFestivals("100%_!", null);
+
+        verify(festivalRepository).search("%100!%!_!!%", null);
+    }
+
+    @Test
+    void 이름이_없거나_공백이면_이름_조건을_무시() {
+        festivalService.getFestivals(null, null);
+        festivalService.getFestivals("  ", 2026);
+
+        verify(festivalRepository).search(null, null);
+        verify(festivalRepository).search(null, 2026);
+    }
+
+    @Test
     void 비밀번호_없이_등록하면_빈_문자열로_저장() {
         FestivalCreateRequest request = new FestivalCreateRequest();
         request.setName("와글 축제");

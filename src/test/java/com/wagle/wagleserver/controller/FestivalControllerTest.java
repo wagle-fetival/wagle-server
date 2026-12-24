@@ -1,5 +1,6 @@
 package com.wagle.wagleserver.controller;
 
+import com.wagle.wagleserver.entity.Festival;
 import com.wagle.wagleserver.entity.User;
 import com.wagle.wagleserver.exception.GlobalExceptionHandler;
 import com.wagle.wagleserver.repository.UserRepository;
@@ -47,6 +48,33 @@ class FestivalControllerTest {
     void 조회는_로그인_없이_가능() throws Exception {
         mockMvc.perform(get("/api/festival")).andExpect(status().isOk());
         mockMvc.perform(get("/api/festival/3/timeline")).andExpect(status().isOk());
+    }
+
+    @Test
+    void 이름과_연도로_축제를_조회() throws Exception {
+        Festival festival = new Festival();
+        festival.setName("2026 체육대회");
+        festival.setYear(2026);
+        when(festivalService.getFestivals("체육대회", 2026)).thenReturn(List.of(festival));
+
+        mockMvc.perform(get("/api/festival").param("name", "체육대회").param("year", "2026"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].name").value("2026 체육대회"));
+    }
+
+    @Test
+    void 맞는_축제가_없으면_200과_빈_배열() throws Exception {
+        mockMvc.perform(get("/api/festival").param("name", "없는 축제"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(0));
+    }
+
+    @Test
+    void 연도가_숫자가_아니면_400() throws Exception {
+        mockMvc.perform(get("/api/festival").param("year", "abc"))
+                .andExpect(status().isBadRequest());
+        verifyNoInteractions(festivalService);
     }
 
     @Test
