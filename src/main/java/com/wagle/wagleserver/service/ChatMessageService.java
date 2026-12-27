@@ -2,6 +2,7 @@ package com.wagle.wagleserver.service;
 
 import com.wagle.wagleserver.dto.ChatMessageResponse;
 import com.wagle.wagleserver.entity.ChatMessage;
+import com.wagle.wagleserver.entity.Festival;
 import com.wagle.wagleserver.entity.User;
 import com.wagle.wagleserver.exception.BusinessException;
 import com.wagle.wagleserver.exception.ErrorCode;
@@ -10,6 +11,8 @@ import com.wagle.wagleserver.repository.FestivalRepository;
 import com.wagle.wagleserver.repository.UserRepository;
 import org.springframework.stereotype.Service;
 
+import java.time.Clock;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -28,21 +31,24 @@ public class ChatMessageService {
     private final ChatLockService chatLockService;
     private final ModerationService moderationService;
     private final UserRepository userRepository;
+    private final Clock clock;
 
     public ChatMessageService(ChatMessageRepository chatMessageRepository,
                               FestivalRepository festivalRepository,
                               ChatLockService chatLockService,
                               ModerationService moderationService,
-                              UserRepository userRepository) {
+                              UserRepository userRepository,
+                              Clock clock) {
         this.chatMessageRepository = chatMessageRepository;
         this.festivalRepository = festivalRepository;
         this.chatLockService = chatLockService;
         this.moderationService = moderationService;
         this.userRepository = userRepository;
+        this.clock = clock;
     }
 
     /**
-     * 응원 톡 전송. 순서: 내용 검사 → 채팅 잠금 확인(없는 축제면 400) → 욕설 검열 → 저장
+     * 응원 톡 전송. 순서: 내용 검사 → 채팅 잠금 확인(없는 축제면 400) → 축제 당일 확인 → 욕설 검열 → 저장
      * 응답에는 보낸 사람 userId와 이름(users.name)을 포함한다.
      */
     public ChatMessageResponse send(Long festivalId, String content, Long loginUserId) {
@@ -55,6 +61,7 @@ public class ChatMessageService {
         }
 
         chatLockService.assertNotLocked(festivalId);
+        assertFestivalDay(festivalId);
         moderationService.assertClean(trimmed, loginUserId, ModerationService.ACTION_BLOCKED_CHAT);
 
         ChatMessage message = new ChatMessage();
@@ -64,6 +71,18 @@ public class ChatMessageService {
         ChatMessage saved = chatMessageRepository.save(message);
         String name = userRepository.findById(loginUserId).map(User::getName).orElse(null);
         return ChatMessageResponse.of(saved, name);
+    }
+
+    /** 오늘(한국 시간)이 축제 시작일~종료일이 아니면 예외. 종료일이 없으면 하루짜리로 보고, 시작일이 없으면 막는다 */
+    private void assertFestivalDay(Long festivalId) {
+        Festival festival = festivalRepository.findById(festivalId)
+                .orElseThrow(() -> new RuntimeException("축제를 찾을 수 없습니다."));
+        LocalDate start = festival.getStartDate();
+        LocalDate end = festival.getEndDate() == null ? start : festival.getEndDate();
+        LocalDate today = LocalDate.now(clock);
+        if (start == null || today.isBefore(start) || today.isAfter(end)) {
+            throw new BusinessException(ErrorCode.CHAT_NOT_FESTIVAL_DAY);
+        }
     }
 
     /**
