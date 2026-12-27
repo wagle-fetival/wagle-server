@@ -56,7 +56,7 @@ class ProfileImageStorageTest {
         String path = storage.store(file("../../etc/passwd.jpg", JPG));
 
         assertThat(path).doesNotContain("..").doesNotContain("passwd");
-        try (var files = Files.list(storage.profileDir())) {
+        try (var files = Files.list(storage.dir())) {
             assertThat(files).hasSize(1);
         }
     }
@@ -90,7 +90,7 @@ class ProfileImageStorageTest {
     }
 
     private Path stored(String publicPath) {
-        return storage.profileDir().resolve(publicPath.substring(ProfileImageStorage.PUBLIC_PREFIX.length()));
+        return storage.dir().resolve(publicPath.substring(ProfileImageStorage.PUBLIC_PREFIX.length()));
     }
 
     private MockMultipartFile file(String name, byte[] content) {
