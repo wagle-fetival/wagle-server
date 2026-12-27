@@ -2,6 +2,7 @@ package com.wagle.wagleserver.service;
 
 import com.wagle.wagleserver.dto.ChatMessageResponse;
 import com.wagle.wagleserver.entity.ChatMessage;
+import com.wagle.wagleserver.entity.Festival;
 import com.wagle.wagleserver.entity.User;
 import com.wagle.wagleserver.exception.BusinessException;
 import com.wagle.wagleserver.exception.ErrorCode;
@@ -13,6 +14,10 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InOrder;
 
+import java.time.Clock;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.Optional;
 
@@ -42,8 +47,9 @@ class ChatMessageServiceTest {
         chatLockService = mock(ChatLockService.class);
         moderationService = mock(ModerationService.class);
         userRepository = mock(UserRepository.class);
-        chatMessageService = new ChatMessageService(chatMessageRepository, festivalRepository, chatLockService,
-                moderationService, userRepository);
+        chatMessageService = serviceAt("2026-12-28T03:00:00Z"); // 한국 시간 12/28 12:00
+        when(festivalRepository.findById(1L)).thenReturn(Optional.of(
+                festival(LocalDate.of(2026, 12, 28), LocalDate.of(2026, 12, 29))));
         when(userRepository.findById(5L)).thenReturn(Optional.of(user(5L, "철수")));
         when(chatMessageRepository.save(any())).thenAnswer(invocation -> {
             ChatMessage message = invocation.getArgument(0);
@@ -118,6 +124,20 @@ class ChatMessageServiceTest {
     void 없는_축제_조회는_예외() {
         assertThatThrownBy(() -> chatMessageService.getMessages(999L, null))
                 .hasMessage("축제를 찾을 수 없습니다.");
+    }
+
+    private ChatMessageService serviceAt(String utc) {
+        Clock clock = Clock.fixed(Instant.parse(utc), ZoneId.of("Asia/Seoul"));
+        return new ChatMessageService(chatMessageRepository, festivalRepository, chatLockService,
+                moderationService, userRepository, clock);
+    }
+
+    private Festival festival(LocalDate startDate, LocalDate endDate) {
+        Festival festival = new Festival();
+        festival.setId(1L);
+        festival.setStartDate(startDate);
+        festival.setEndDate(endDate);
+        return festival;
     }
 
     private ChatMessage message(Long id, Long userId) {
