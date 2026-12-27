@@ -82,6 +82,11 @@ public enum ErrorCode {
     TEAM_MEMBERS_TOO_LONG(HttpStatus.BAD_REQUEST, "팀원은 500자 이하여야 합니다."),
     TEAM_IMAGE_URL_TOO_LONG(HttpStatus.BAD_REQUEST, "이미지 주소는 500자 이하여야 합니다."),
 
+    // 부스 포스터
+    BOOTH_POSTER_EMPTY(HttpStatus.BAD_REQUEST, "업로드할 포스터 이미지를 선택해주세요."),
+    BOOTH_POSTER_INVALID_TYPE(HttpStatus.BAD_REQUEST, "포스터는 jpg, png, webp 파일만 업로드할 수 있습니다."),
+    BOOTH_POSTER_FORBIDDEN(HttpStatus.FORBIDDEN, "본인이 등록한 부스의 포스터만 바꿀 수 있습니다."),
+
     // 부스 학년
     INVALID_GRADE(HttpStatus.BAD_REQUEST, "학년은 1~3 중 하나여야 합니다.");
 
