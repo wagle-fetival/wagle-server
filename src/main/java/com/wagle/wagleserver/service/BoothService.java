@@ -10,9 +10,11 @@ import com.wagle.wagleserver.entity.Location;
 import com.wagle.wagleserver.exception.BusinessException;
 import com.wagle.wagleserver.exception.ErrorCode;
 import com.wagle.wagleserver.repository.BoothRepository;
+import com.wagle.wagleserver.repository.BoothSeatRepository;
 import com.wagle.wagleserver.repository.CategoryRepository;
 import com.wagle.wagleserver.repository.LocationRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Map;
@@ -28,15 +30,18 @@ public class BoothService {
     private final CategoryRepository categoryRepository;
     private final LocationRepository locationRepository;
     private final AdminGuard adminGuard;
+    private final BoothSeatRepository boothSeatRepository;
 
     public BoothService(BoothRepository boothRepository,
                         CategoryRepository categoryRepository,
                         LocationRepository locationRepository,
-                        AdminGuard adminGuard) {
+                        AdminGuard adminGuard,
+                        BoothSeatRepository boothSeatRepository) {
         this.boothRepository = boothRepository;
         this.categoryRepository = categoryRepository;
         this.locationRepository = locationRepository;
         this.adminGuard = adminGuard;
+        this.boothSeatRepository = boothSeatRepository;
     }
 
     /** 부스 1건을 카테고리/위치 이름이 포함된 응답으로 변환 */
@@ -142,7 +147,8 @@ public class BoothService {
     return boothRepository.save(booth);
 }
 
-/** 부스 삭제. 일반 사용자는 본인 부스 + 비밀번호 일치(비밀번호 없이 등록했으면 생략), 관리자는 모든 부스 */
+/** 부스 삭제. 일반 사용자는 본인 부스 + 비밀번호 일치(비밀번호 없이 등록했으면 생략), 관리자는 모든 부스. 신청한 자리도 반납한다 */
+@Transactional
 public void deleteBooth(Long boothId, BoothDeleteRequest request, Long loginUserId) {
     Booth booth = boothRepository.findById(boothId)
             .orElseThrow(() -> new RuntimeException("부스를 찾을 수 없습니다."));
@@ -162,5 +168,6 @@ public void deleteBooth(Long boothId, BoothDeleteRequest request, Long loginUser
 
     booth.setIsDeleted(true);
     boothRepository.save(booth);
+    boothSeatRepository.deleteByBoothId(boothId);
 }
 }
