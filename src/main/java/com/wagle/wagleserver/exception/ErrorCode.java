@@ -92,6 +92,14 @@ public enum ErrorCode {
     BOOTH_SEAT_TAKEN(HttpStatus.CONFLICT, "이미 신청된 자리입니다. 다른 자리를 골라주세요."),
     BOOTH_SEAT_FORBIDDEN(HttpStatus.FORBIDDEN, "본인이 등록한 부스의 자리만 바꿀 수 있습니다."),
 
+    // 학교 자체 행사
+    SCHOOL_EVENT_NOT_FOUND(HttpStatus.NOT_FOUND, "행사를 찾을 수 없습니다."),
+    SCHOOL_EVENT_TITLE_INVALID(HttpStatus.BAD_REQUEST, "행사 이름은 1~100자여야 합니다."),
+    SCHOOL_EVENT_HOST_INVALID(HttpStatus.BAD_REQUEST, "주최는 1~50자여야 합니다."),
+    SCHOOL_EVENT_DATE_INVALID(HttpStatus.BAD_REQUEST, "시작일은 필수이고, 종료일은 시작일보다 빠를 수 없습니다."),
+    SCHOOL_EVENT_LOCATION_TOO_LONG(HttpStatus.BAD_REQUEST, "장소는 100자 이하여야 합니다."),
+    SCHOOL_EVENT_DESCRIPTION_TOO_LONG(HttpStatus.BAD_REQUEST, "설명은 2000자 이하여야 합니다."),
+
     // 부스·공연 등록
     BOOTH_NAME_INVALID(HttpStatus.BAD_REQUEST, "부스 이름은 1~255자여야 합니다."),
     EDIT_PASSWORD_TOO_LONG(HttpStatus.BAD_REQUEST, "비밀번호는 4자 이하여야 합니다."),
