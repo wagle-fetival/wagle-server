@@ -8,6 +8,10 @@ spring:
       max-request-size: 6MB
 
 app:
+  ai:
+    enabled: ${AI_MODERATION_ENABLED:false}
+    url: ${AI_SERVER_URL:http://wagle-ai:8000}
+    timeout-ms: ${AI_TIMEOUT_MS:3000}
   upload:
     # 업로드 파일 저장 폴더. 배포 서버는 UPLOAD_DIR=/app/uploads + docker 볼륨으로 유지
     dir: ${UPLOAD_DIR:./uploads}

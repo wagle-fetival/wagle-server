@@ -22,16 +22,21 @@ import java.util.stream.Collectors;
 @Service
 public class BoothService {
 
+    private static final int NAME_MAX_LENGTH = 255;
+
     private final BoothRepository boothRepository;
     private final CategoryRepository categoryRepository;
     private final LocationRepository locationRepository;
+    private final AdminGuard adminGuard;
 
     public BoothService(BoothRepository boothRepository,
                         CategoryRepository categoryRepository,
-                        LocationRepository locationRepository) {
+                        LocationRepository locationRepository,
+                        AdminGuard adminGuard) {
         this.boothRepository = boothRepository;
         this.categoryRepository = categoryRepository;
         this.locationRepository = locationRepository;
+        this.adminGuard = adminGuard;
     }
 
     /** 부스 1건을 카테고리/위치 이름이 포함된 응답으로 변환 */
@@ -63,9 +68,9 @@ public class BoothService {
         booth.setCategoryId(request.getCategoryId());
         booth.setLocationId(request.getLocationId());
         booth.setGrade(validateGrade(request.getGrade()));
-        booth.setName(request.getName());
+        booth.setName(validateName(request.getName()));
         booth.setDescription(request.getDescription());
-        booth.setPassword(request.getPassword());
+        booth.setPassword(EditPassword.normalize(request.getPassword()));
         booth.setIsDeleted(false);
 
         return boothRepository.save(booth);
@@ -89,6 +94,13 @@ public class BoothService {
         return boothRepository.search(festivalId, categoryId, grade, keywordPattern);
     }
 
+    private String validateName(String name) {
+        if (name == null || name.isBlank() || name.length() > NAME_MAX_LENGTH) {
+            throw new BusinessException(ErrorCode.BOOTH_NAME_INVALID);
+        }
+        return name;
+    }
+
     /** 학년은 1~3만 허용. null(미지정)은 그대로 통과 */
     private Integer validateGrade(Integer grade) {
         if (grade != null && (grade < 1 || grade > 3)) {
@@ -101,20 +113,22 @@ public class BoothService {
         return boothRepository.findById(boothId);
     }
 
+   /** 부스 수정. 일반 사용자는 본인 부스 + 비밀번호 일치(비밀번호 없이 등록했으면 생략), 관리자는 모든 부스 */
    public Booth updateBooth(Long boothId, BoothUpdateRequest request, Long loginUserId) {
     Booth booth = boothRepository.findById(boothId)
             .orElseThrow(() -> new RuntimeException("부스를 찾을 수 없습니다."));
+    boolean admin = adminGuard.isAdmin(loginUserId);
 
-    if (!booth.getUserId().equals(loginUserId)) {
+    if (!admin && !booth.getUserId().equals(loginUserId)) {
         throw new RuntimeException("본인이 등록한 부스만 수정할 수 있습니다.");
     }
 
-    if (!booth.getPassword().equals(request.getPassword())) {
+    if (!admin && !EditPassword.matches(booth.getPassword(), request.getPassword())) {
         throw new RuntimeException("비밀번호가 일치하지 않습니다.");
     }
 
     if (request.getName() != null && !request.getName().isBlank()) {
-        booth.setName(request.getName());
+        booth.setName(validateName(request.getName()));
     }
 
     if (request.getDescription() != null && !request.getDescription().isBlank()) {
@@ -128,11 +142,13 @@ public class BoothService {
     return boothRepository.save(booth);
 }
 
+/** 부스 삭제. 일반 사용자는 본인 부스 + 비밀번호 일치(비밀번호 없이 등록했으면 생략), 관리자는 모든 부스 */
 public void deleteBooth(Long boothId, BoothDeleteRequest request, Long loginUserId) {
     Booth booth = boothRepository.findById(boothId)
             .orElseThrow(() -> new RuntimeException("부스를 찾을 수 없습니다."));
+    boolean admin = adminGuard.isAdmin(loginUserId);
 
-    if (!booth.getUserId().equals(loginUserId)) {
+    if (!admin && !booth.getUserId().equals(loginUserId)) {
         throw new RuntimeException("본인이 등록한 부스만 삭제할 수 있습니다.");
     }
 
@@ -140,7 +156,7 @@ public void deleteBooth(Long boothId, BoothDeleteRequest request, Long loginUser
         throw new RuntimeException("이미 삭제된 부스입니다.");
     }
 
-    if (!booth.getPassword().equals(request.getPassword())) {
+    if (!admin && !EditPassword.matches(booth.getPassword(), request == null ? null : request.getPassword())) {
         throw new RuntimeException("비밀번호가 일치하지 않습니다.");
     }
 

@@ -4,12 +4,16 @@ import java.time.LocalDateTime;
 
 public class PerformanceUpdateRequest {
 
+    private Long locationId;
     private String performer;
     private String genre;
     private String description;
     private LocalDateTime startTime;
     private LocalDateTime endTime;
     private String password;
+
+    public Long getLocationId() { return locationId; }
+    public void setLocationId(Long locationId) { this.locationId = locationId; }
 
     public String getPerformer() { return performer; }
     public void setPerformer(String performer) { this.performer = performer; }

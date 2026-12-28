@@ -16,6 +16,7 @@ public record BoothResponse(
         Integer grade,
         String name,
         String description,
+        String posterUrl,
         Boolean isDeleted,
         LocalDateTime createdAt,
         LocalDateTime updatedAt
@@ -32,6 +33,7 @@ public record BoothResponse(
                 booth.getGrade(),
                 booth.getName(),
                 booth.getDescription(),
+                booth.getPosterUrl(),
                 booth.getIsDeleted(),
                 booth.getCreatedAt(),
                 booth.getUpdatedAt()

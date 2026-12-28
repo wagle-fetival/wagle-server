@@ -38,6 +38,10 @@ public class Booth {
     @Column(columnDefinition = "TEXT")
     private String description;
 
+    // 포스터 이미지 공개 경로 (/uploads/booth-poster/...). 없으면 null
+    @Column(name = "poster_url", length = 500)
+    private String posterUrl;
+
     @JsonIgnore
 
     @Column(nullable = false, length = 4)

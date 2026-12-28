@@ -56,6 +56,17 @@ class AdminGuardTest {
         assertThat(adminGuard.requireAdmin(session(6L))).isEqualTo(6L);
     }
 
+    @Test
+    void isAdmin은_예외_없이_관리자만_true() {
+        when(userRepository.findById(5L)).thenReturn(Optional.of(user(5L, "USER")));
+        when(userRepository.findById(6L)).thenReturn(Optional.of(user(6L, "ADMIN")));
+
+        assertThat(adminGuard.isAdmin(6L)).isTrue();
+        assertThat(adminGuard.isAdmin(5L)).isFalse();
+        assertThat(adminGuard.isAdmin(99L)).isFalse();
+        assertThat(adminGuard.isAdmin(null)).isFalse();
+    }
+
     private MockHttpSession session(Long userId) {
         MockHttpSession session = new MockHttpSession();
         session.setAttribute("userId", userId);

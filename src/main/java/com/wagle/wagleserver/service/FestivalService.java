@@ -2,7 +2,6 @@ package com.wagle.wagleserver.service;
 
 import com.wagle.wagleserver.dto.FestivalCreateRequest;
 import com.wagle.wagleserver.dto.FestivalUpdateRequest;
-import com.wagle.wagleserver.dto.FestivalDeleteRequest;
 import com.wagle.wagleserver.entity.Festival;
 import com.wagle.wagleserver.repository.FestivalRepository;
 import org.springframework.stereotype.Service;
@@ -27,30 +26,32 @@ public class FestivalService {
         festival.setStartDate(request.getStartDate());
         festival.setEndDate(request.getEndDate());
         festival.setDescription(request.getDescription());
-        festival.setPassword(request.getPassword());
+        // 관리자 전용이 된 뒤로 확인하지 않는 값. 컬럼이 NOT NULL이라 없으면 빈 문자열로 저장
+        festival.setPassword(request.getPassword() == null ? "" : request.getPassword());
 
         return festivalRepository.save(festival);
     }
 
-    public List<Festival> getAllFestivals() {
-        return festivalRepository.findAll();
+    /** 축제 조회 (등록 순). name은 부분 일치, year는 정확히 일치. 없는 조건은 무시한다 */
+    public List<Festival> getFestivals(String name, Integer year) {
+        String namePattern = null;
+        if (name != null && !name.isBlank()) {
+            String escaped = name.trim().toLowerCase()
+                    .replace("!", "!!")
+                    .replace("%", "!%")
+                    .replace("_", "!_");
+            namePattern = "%" + escaped + "%";
+        }
+        return festivalRepository.search(namePattern, year);
     }
 
     public Optional<Festival> getFestival(Long festivalId) {
         return festivalRepository.findById(festivalId);
     }
 
-    public Festival updateFestival(Long festivalId, FestivalUpdateRequest request, Long loginUserId) {
+    public Festival updateFestival(Long festivalId, FestivalUpdateRequest request) {
         Festival festival = festivalRepository.findById(festivalId)
                 .orElseThrow(() -> new RuntimeException("축제를 찾을 수 없습니다."));
-
-        if (!festival.getUserId().equals(loginUserId)) {
-            throw new RuntimeException("본인이 등록한 축제만 수정할 수 있습니다.");
-        }
-
-        if (!festival.getPassword().equals(request.getPassword())) {
-            throw new RuntimeException("비밀번호가 일치하지 않습니다.");
-        }
 
         if (request.getName() != null && !request.getName().isBlank()) {
             festival.setName(request.getName());
@@ -71,17 +72,9 @@ public class FestivalService {
         return festivalRepository.save(festival);
     }
 
-    public void deleteFestival(Long festivalId, FestivalDeleteRequest request, Long loginUserId) {
+    public void deleteFestival(Long festivalId) {
         Festival festival = festivalRepository.findById(festivalId)
                 .orElseThrow(() -> new RuntimeException("축제를 찾을 수 없습니다."));
-
-        if (!festival.getUserId().equals(loginUserId)) {
-            throw new RuntimeException("본인이 등록한 축제만 삭제할 수 있습니다.");
-        }
-
-        if (!festival.getPassword().equals(request.getPassword())) {
-            throw new RuntimeException("비밀번호가 일치하지 않습니다.");
-        }
 
         festivalRepository.delete(festival);
     }

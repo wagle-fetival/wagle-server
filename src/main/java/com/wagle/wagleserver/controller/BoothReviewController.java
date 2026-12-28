@@ -1,7 +1,7 @@
 package com.wagle.wagleserver.controller;
 
 import com.wagle.wagleserver.dto.BoothReviewCreateRequest;
-import com.wagle.wagleserver.entity.BoothReview;
+import com.wagle.wagleserver.dto.BoothReviewResponse;
 import com.wagle.wagleserver.exception.UnauthorizedException;
 import com.wagle.wagleserver.service.BoothReviewService;
 import jakarta.servlet.http.HttpSession;
@@ -22,19 +22,19 @@ public class BoothReviewController {
     }
 
     @PostMapping
-    public ResponseEntity<BoothReview> createReview(@PathVariable Long boothId,
+    public ResponseEntity<BoothReviewResponse> createReview(@PathVariable Long boothId,
                                                      @RequestBody BoothReviewCreateRequest request,
                                                      HttpSession session) {
         Long loginUserId = (Long) session.getAttribute("userId");
         if (loginUserId == null) {
             throw new UnauthorizedException();
         }
-        BoothReview review = boothReviewService.createReview(boothId, request, loginUserId);
+        BoothReviewResponse review = boothReviewService.createReview(boothId, request, loginUserId);
         return ResponseEntity.status(HttpStatus.CREATED).body(review);
     }
 
     @GetMapping
-    public ResponseEntity<List<BoothReview>> getReviews(@PathVariable Long boothId) {
+    public ResponseEntity<List<BoothReviewResponse>> getReviews(@PathVariable Long boothId) {
         return ResponseEntity.ok(boothReviewService.getReviewsByBooth(boothId));
     }
 

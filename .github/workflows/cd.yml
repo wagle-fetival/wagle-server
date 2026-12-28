@@ -102,7 +102,7 @@ jobs:
             sudo docker compose build app
 
             echo "== 실행 =="
-            sudo docker compose up -d
+            sudo docker compose up -d --force-recreate app
 
             echo "== 헬스체크 =="
             OK=false
@@ -123,7 +123,7 @@ jobs:
               if [ "$HAS_PREV" = "true" ]; then
                 echo "== 이전 버전으로 롤백 =="
                 sudo docker tag "$IMAGE:previous" "$IMAGE:latest"
-                sudo docker compose up -d --no-build app
+                sudo docker compose up -d --no-build --force-recreate app
               fi
               exit 1
             fi
