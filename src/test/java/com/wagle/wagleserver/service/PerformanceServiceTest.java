@@ -233,6 +233,33 @@ class PerformanceServiceTest {
         verify(performanceRepository, never()).delete(any());
     }
 
+    @Test
+    void 비밀번호_없이_등록하면_본인은_비밀번호_없이_수정_삭제_남은_불가() {
+        Performance performance = performanceService.createPerformance(createRequest(null, null, null), 7L);
+        assertThat(performance.getPassword()).isEmpty();
+        when(performanceRepository.findById(1L)).thenReturn(Optional.of(performance));
+
+        PerformanceUpdateRequest update = new PerformanceUpdateRequest();
+        update.setPerformer("새 팀");
+        assertThatThrownBy(() -> performanceService.updatePerformance(1L, update, 8L))
+                .hasMessage("본인이 등록한 공연만 수정할 수 있습니다.");
+        assertThatThrownBy(() -> performanceService.deletePerformance(1L, null, 8L))
+                .hasMessage("본인이 등록한 공연만 삭제할 수 있습니다.");
+
+        assertThat(performanceService.updatePerformance(1L, update, 7L).getPerformer()).isEqualTo("새 팀");
+        performanceService.deletePerformance(1L, null, 7L);
+        verify(performanceRepository).delete(performance);
+    }
+
+    @Test
+    void 등록시_비밀번호가_4자를_넘으면_EDIT_PASSWORD_TOO_LONG() {
+        PerformanceCreateRequest request = createRequest(null, null, null);
+        request.setPassword("12345");
+
+        assertError(() -> performanceService.createPerformance(request, 7L), ErrorCode.EDIT_PASSWORD_TOO_LONG);
+        verify(performanceRepository, never()).save(any());
+    }
+
     private void assertError(Runnable action, ErrorCode expected) {
         assertThatThrownBy(action::run)
                 .isInstanceOf(BusinessException.class)

@@ -60,7 +60,7 @@ public class PerformanceService {
         performance.setPerformer(request.getPerformer());
         performance.setGenre(normalizeGenre(request.getGenre()));
         performance.setDescription(request.getDescription());
-        performance.setPassword(request.getPassword());
+        performance.setPassword(EditPassword.normalize(request.getPassword()));
         if (adminGuard.isAdmin(loginUserId)) {
             applySchedule(performance, request.getStartTime(), request.getEndTime(), request.getLocationId());
         }
@@ -79,7 +79,7 @@ public class PerformanceService {
         return performanceRepository.findById(performanceId);
     }
 
-    /** 공연 수정. 일반 사용자는 본인 공연 + 비밀번호 일치, 관리자는 모든 공연. 시간과 장소는 관리자만 바꿀 수 있다 */
+    /** 공연 수정. 일반 사용자는 본인 공연 + 비밀번호 일치(비밀번호 없이 등록했으면 생략), 관리자는 모든 공연. 시간과 장소는 관리자만 바꿀 수 있다 */
     public Performance updatePerformance(Long performanceId, PerformanceUpdateRequest request, Long loginUserId) {
         Performance performance = performanceRepository.findById(performanceId)
                 .orElseThrow(() -> new RuntimeException("공연을 찾을 수 없습니다."));
@@ -89,7 +89,7 @@ public class PerformanceService {
             throw new RuntimeException("본인이 등록한 공연만 수정할 수 있습니다.");
         }
 
-        if (!admin && !performance.getPassword().equals(request.getPassword())) {
+        if (!admin && !EditPassword.matches(performance.getPassword(), request.getPassword())) {
             throw new RuntimeException("비밀번호가 일치하지 않습니다.");
         }
 
@@ -109,7 +109,7 @@ public class PerformanceService {
         return performanceRepository.save(performance);
     }
 
-    /** 공연 삭제. 일반 사용자는 본인 공연 + 비밀번호 일치, 관리자는 모든 공연 */
+    /** 공연 삭제. 일반 사용자는 본인 공연 + 비밀번호 일치(비밀번호 없이 등록했으면 생략), 관리자는 모든 공연 */
     public void deletePerformance(Long performanceId, PerformanceDeleteRequest request, Long loginUserId) {
         Performance performance = performanceRepository.findById(performanceId)
                 .orElseThrow(() -> new RuntimeException("공연을 찾을 수 없습니다."));
@@ -119,7 +119,7 @@ public class PerformanceService {
             throw new RuntimeException("본인이 등록한 공연만 삭제할 수 있습니다.");
         }
 
-        if (!admin && (request == null || !performance.getPassword().equals(request.getPassword()))) {
+        if (!admin && !EditPassword.matches(performance.getPassword(), request == null ? null : request.getPassword())) {
             throw new RuntimeException("비밀번호가 일치하지 않습니다.");
         }
 
