@@ -5,6 +5,7 @@ import com.wagle.wagleserver.config.UploadResourceConfig;
 import com.wagle.wagleserver.entity.Booth;
 import com.wagle.wagleserver.exception.GlobalExceptionHandler;
 import com.wagle.wagleserver.repository.BoothRepository;
+import com.wagle.wagleserver.repository.BoothSeatRepository;
 import com.wagle.wagleserver.repository.CategoryRepository;
 import com.wagle.wagleserver.repository.LocationRepository;
 import com.wagle.wagleserver.service.AdminGuard;
@@ -60,7 +61,7 @@ class BoothPosterControllerTest {
         when(boothRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
         AdminGuard adminGuard = mock(AdminGuard.class);
         BoothService boothService = new BoothService(boothRepository, mock(CategoryRepository.class),
-                mock(LocationRepository.class), adminGuard);
+                mock(LocationRepository.class), adminGuard, mock(BoothSeatRepository.class));
         BoothPosterService posterService = new BoothPosterService(boothRepository,
                 new BoothPosterStorage(uploadDir.toString()), adminGuard);
 

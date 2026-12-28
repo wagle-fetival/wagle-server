@@ -10,6 +10,7 @@ import com.wagle.wagleserver.entity.Location;
 import com.wagle.wagleserver.exception.BusinessException;
 import com.wagle.wagleserver.exception.ErrorCode;
 import com.wagle.wagleserver.repository.BoothRepository;
+import com.wagle.wagleserver.repository.BoothSeatRepository;
 import com.wagle.wagleserver.repository.CategoryRepository;
 import com.wagle.wagleserver.repository.LocationRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -36,6 +37,7 @@ class BoothServiceTest {
     private CategoryRepository categoryRepository;
     private LocationRepository locationRepository;
     private AdminGuard adminGuard;
+    private BoothSeatRepository boothSeatRepository;
     private BoothService boothService;
 
     @BeforeEach
@@ -45,7 +47,9 @@ class BoothServiceTest {
         locationRepository = mock(LocationRepository.class);
         adminGuard = mock(AdminGuard.class);
         when(adminGuard.isAdmin(ADMIN)).thenReturn(true);
-        boothService = new BoothService(boothRepository, categoryRepository, locationRepository, adminGuard);
+        boothSeatRepository = mock(BoothSeatRepository.class);
+        boothService = new BoothService(boothRepository, categoryRepository, locationRepository, adminGuard,
+                boothSeatRepository);
     }
 
     @Test
@@ -163,6 +167,7 @@ class BoothServiceTest {
         assertThat(booth.getUserId()).isEqualTo(7L);
 
         boothService.deleteBooth(10L, null, ADMIN);
+        verify(boothSeatRepository).deleteByBoothId(10L); // 신청한 자리 반납
         assertThat(booth.getIsDeleted()).isTrue();
     }
 

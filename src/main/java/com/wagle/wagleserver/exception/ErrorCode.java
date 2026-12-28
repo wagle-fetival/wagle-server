@@ -87,6 +87,11 @@ public enum ErrorCode {
     BOOTH_POSTER_INVALID_TYPE(HttpStatus.BAD_REQUEST, "포스터는 jpg, png, webp 파일만 업로드할 수 있습니다."),
     BOOTH_POSTER_FORBIDDEN(HttpStatus.FORBIDDEN, "본인이 등록한 부스의 포스터만 바꿀 수 있습니다."),
 
+    // 부스 자리
+    BOOTH_SEAT_INVALID(HttpStatus.BAD_REQUEST, "자리는 A1~D6 중 하나여야 합니다."),
+    BOOTH_SEAT_TAKEN(HttpStatus.CONFLICT, "이미 신청된 자리입니다. 다른 자리를 골라주세요."),
+    BOOTH_SEAT_FORBIDDEN(HttpStatus.FORBIDDEN, "본인이 등록한 부스의 자리만 바꿀 수 있습니다."),
+
     // 부스·공연 등록
     BOOTH_NAME_INVALID(HttpStatus.BAD_REQUEST, "부스 이름은 1~255자여야 합니다."),
     EDIT_PASSWORD_TOO_LONG(HttpStatus.BAD_REQUEST, "비밀번호는 4자 이하여야 합니다."),
