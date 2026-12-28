@@ -190,6 +190,51 @@ class BoothServiceTest {
         assertThat(booth.getIsDeleted()).isTrue();
     }
 
+    @Test
+    void 비밀번호_없이_등록하면_본인은_비밀번호_없이_수정_삭제_남은_불가() {
+        when(boothRepository.save(any(Booth.class))).thenAnswer(inv -> inv.getArgument(0));
+        BoothCreateRequest create = createRequest(null);
+        create.setPassword(null);
+
+        Booth booth = boothService.createBooth(create, 7L);
+        assertThat(booth.getPassword()).isEmpty();
+        when(boothRepository.findById(10L)).thenReturn(Optional.of(booth));
+
+        BoothUpdateRequest update = new BoothUpdateRequest();
+        update.setName("새 이름");
+        assertThatThrownBy(() -> boothService.updateBooth(10L, update, 8L))
+                .hasMessage("본인이 등록한 부스만 수정할 수 있습니다.");
+        assertThatThrownBy(() -> boothService.deleteBooth(10L, null, 8L))
+                .hasMessage("본인이 등록한 부스만 삭제할 수 있습니다.");
+
+        assertThat(boothService.updateBooth(10L, update, 7L).getName()).isEqualTo("새 이름");
+        boothService.deleteBooth(10L, null, 7L);
+        assertThat(booth.getIsDeleted()).isTrue();
+    }
+
+    @Test
+    void 등록시_비밀번호가_4자를_넘으면_저장하지_않고_EDIT_PASSWORD_TOO_LONG() {
+        BoothCreateRequest request = createRequest(null);
+        request.setPassword("12345");
+
+        assertThatThrownBy(() -> boothService.createBooth(request, 7L))
+                .isInstanceOf(BusinessException.class)
+                .extracting("errorCode").isEqualTo(ErrorCode.EDIT_PASSWORD_TOO_LONG);
+        verify(boothRepository, never()).save(any());
+    }
+
+    @Test
+    void 등록시_이름이_없거나_255자를_넘으면_BOOTH_NAME_INVALID() {
+        for (String name : new String[]{null, " ", "a".repeat(256)}) {
+            BoothCreateRequest request = createRequest(null);
+            request.setName(name);
+            assertThatThrownBy(() -> boothService.createBooth(request, 7L))
+                    .isInstanceOf(BusinessException.class)
+                    .extracting("errorCode").isEqualTo(ErrorCode.BOOTH_NAME_INVALID);
+        }
+        verify(boothRepository, never()).save(any());
+    }
+
     private Booth ownedBooth() {
         Booth booth = booth(10L, null, null);
         booth.setUserId(7L);
